@@ -1,0 +1,12 @@
+
+playwright==1.64.0
+pytest
+pytest-playwright
+python-dotenv
+requests
+pytest-html
+
+pytest-xdist
+Pillow
+reportlab
+openpyxl

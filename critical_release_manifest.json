@@ -1,0 +1,519 @@
+[
+  {
+    "id": "CR-001",
+    "title": "Valid login",
+    "priority": "P0",
+    "selectors": [
+      [
+        "tests/ui/test_login_page.py",
+        "test_valid_email_valid_password"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-002",
+    "title": "Invalid credentials rejected",
+    "priority": "P0",
+    "selectors": [
+      [
+        "tests/ui/test_login_page.py",
+        "test_negative_correct_email_wrong_password"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-003",
+    "title": "Logout and session termination",
+    "priority": "P0",
+    "selectors": [
+      [
+        "tests/ui/test_home_page.py",
+        "test_negative_logout_prevents_home_access"
+      ],
+      [
+        "tests/ui/test_home_page.py",
+        "test_negative_browser_back_after_logout_does_not_show_home"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-004",
+    "title": "Protected routes require login",
+    "priority": "P0",
+    "selectors": [
+      [
+        "tests/ui/test_home_page.py",
+        "test_negative_protected_routes_require_login"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-005",
+    "title": "Role-based access enforcement",
+    "priority": "P0",
+    "selectors": [
+      [
+        "tests/ui/settings/test_access_control_page.py",
+        "test_negative_access_control_without_login"
+      ]
+    ],
+    "gap": "Authenticated lower-privilege role enforcement needs dedicated accounts and assertions."
+  },
+  {
+    "id": "CR-006",
+    "title": "Home and navigation",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/ui/test_home_page.py",
+        "test_welcome_heading"
+      ],
+      [
+        "tests/ui/test_dashboard_page.py",
+        "test_dashboard_sidebar_home_and_return"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-007",
+    "title": "Dashboard counts and charts",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/ui/test_dashboard_page.py",
+        "test_dashboard_refresh_keeps_heading_and_cards"
+      ],
+      [
+        "tests/ui/test_dashboard_page.py",
+        "test_dashboard_refresh_keeps_charts"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-008",
+    "title": "Individual onboarding",
+    "priority": "P0",
+    "selectors": [
+      [
+        "tests/happy_path/test_hp_001_individual_onboarding.py",
+        "test_hp_001_individual_onboarding_camera"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-009",
+    "title": "Entity onboarding",
+    "priority": "P0",
+    "selectors": [
+      [
+        "tests/happy_path/test_hp_002_entity_onboarding.py",
+        "test_hp_002_entity_creation_and_document_staging"
+      ]
+    ],
+    "gap": "Full ownership and final approval workflow not established."
+  },
+  {
+    "id": "CR-010",
+    "title": "Identity documents and OCR",
+    "priority": "P0",
+    "selectors": [
+      [
+        "tests/happy_path/test_hp_001_individual_onboarding.py",
+        "test_hp_001_individual_onboarding_camera"
+      ]
+    ],
+    "gap": "Independent OCR accuracy against known document fields not established."
+  },
+  {
+    "id": "CR-011",
+    "title": "Camera identity verification",
+    "priority": "P0",
+    "selectors": [
+      [
+        "tests/happy_path/test_hp_001_individual_onboarding.py",
+        "test_hp_001_individual_onboarding_camera"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-012",
+    "title": "KYC persistence",
+    "priority": "P0",
+    "selectors": [
+      [
+        "tests/happy_path/test_hp_001_individual_onboarding.py",
+        "test_hp_001_individual_onboarding_camera"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-013",
+    "title": "Mandatory fields",
+    "priority": "P0",
+    "selectors": [
+      [
+        "tests/ui/test_individual_onboarding_page.py",
+        "test_negative_review_save_without_occupation"
+      ],
+      [
+        "tests/ui/test_entity_sections_functional_page.py",
+        "test_incomplete_kyc_save_disabled"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-014",
+    "title": "Resume pending onboarding",
+    "priority": "P0",
+    "selectors": [
+      [
+        "tests/ui/onboarding/test_pending_onboarding_page.py",
+        "test_positive_reference_id_navigation"
+      ]
+    ],
+    "gap": "Full resume and completion of the same record not established."
+  },
+  {
+    "id": "CR-015",
+    "title": "Low risk calculation",
+    "priority": "P0",
+    "selectors": [
+      [
+        "tests/ui/test_individual_onboarding_page.py",
+        "test_risk_08_low_classification"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-016",
+    "title": "Medium risk calculation",
+    "priority": "P0",
+    "selectors": [
+      [
+        "tests/ui/test_individual_onboarding_page.py",
+        "test_risk_09_medium_classification"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-017",
+    "title": "High risk calculation",
+    "priority": "P0",
+    "selectors": [
+      [
+        "tests/ui/test_individual_onboarding_page.py",
+        "test_risk_10_high_classification"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-018",
+    "title": "Risk approval and signature",
+    "priority": "P0",
+    "selectors": [
+      [
+        "tests/ui/profiles/individual/test_individual_risk_assessment_page.py",
+        "test_approval_record_fields_present"
+      ],
+      [
+        "tests/ui/profiles/individual/test_individual_risk_assessment_page.py",
+        "test_approval_signature_image_visible"
+      ]
+    ],
+    "gap": "Actual authorized approval/signature submission and unauthorized rejection not established."
+  },
+  {
+    "id": "CR-019",
+    "title": "Individual invitation",
+    "priority": "P0",
+    "selectors": [
+      [
+        "tests/happy_path/test_hp_003_individual_invitation.py",
+        "test_hp_003_individual_invitation_camera"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-020",
+    "title": "Entity invitation",
+    "priority": "P0",
+    "selectors": [
+      [
+        "tests/happy_path/test_hp_004_entity_invitation.py",
+        "test_hp_004_entity_invitation"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-021",
+    "title": "Invitation authentication",
+    "priority": "P0",
+    "selectors": [
+      [
+        "tests/happy_path/test_hp_003_individual_invitation.py",
+        "test_hp_003_individual_invitation_camera"
+      ]
+    ],
+    "gap": "Independent invalid/reused OTP rejection not established."
+  },
+  {
+    "id": "CR-022",
+    "title": "Successful test payment",
+    "priority": "P0",
+    "selectors": [
+      [
+        "tests/happy_path/test_hp_003_individual_invitation.py",
+        "test_hp_003_individual_invitation_camera"
+      ],
+      [
+        "tests/happy_path/test_hp_004_entity_invitation.py",
+        "test_hp_004_entity_invitation"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-023",
+    "title": "Declined payment",
+    "priority": "P0",
+    "selectors": [
+      [
+        "tests/ui/header/test_invitation_e2e.py",
+        "test_negative_entity_declined_payment"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-024",
+    "title": "Duplicate payment/submission prevention",
+    "priority": "P0",
+    "selectors": [],
+    "gap": "Dedicated idempotency test required; duplicate invitation is not equivalent."
+  },
+  {
+    "id": "CR-025",
+    "title": "Expired invitation rejection",
+    "priority": "P0",
+    "selectors": [
+      [
+        "tests/happy_path/test_hp_008_invitation_config.py",
+        "test_hp_008_invitation_reminders_and_expiry"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-026",
+    "title": "Reminder emails",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/happy_path/test_hp_008_invitation_config.py",
+        "test_hp_008_invitation_reminders_and_expiry"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-027",
+    "title": "Open completed profile",
+    "priority": "P0",
+    "selectors": [
+      [
+        "tests/ui/profiles/test_profiles_page.py",
+        "test_profile_link_navigates_to_correct_client"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-028",
+    "title": "Profile update persistence",
+    "priority": "P0",
+    "selectors": [
+      [
+        "tests/ui/profiles/individual/test_individual_risk_assessment_page.py",
+        "test_update_single_factor_and_verify_after_reload"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-029",
+    "title": "Individual screening",
+    "priority": "P0",
+    "selectors": [
+      [
+        "tests/happy_path/test_hp_006_screening.py",
+        "test_hp_006_single_screening"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-030",
+    "title": "Organization screening",
+    "priority": "P0",
+    "selectors": [
+      [
+        "tests/ui/screening/test_screening_daily_page.py",
+        "test_positive_organization_screening_results"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-031",
+    "title": "Screening match results",
+    "priority": "P0",
+    "selectors": [
+      [
+        "tests/ui/screening/test_screening_named_categories.py",
+        "test_positive_category_totals_reconcile"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-032",
+    "title": "Ongoing screening enrollment",
+    "priority": "P0",
+    "selectors": [
+      [
+        "tests/ui/screening/test_screening_daily_page.py",
+        "test_positive_ongoing_screening_added_to_daily"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-033",
+    "title": "Transaction create and edit",
+    "priority": "P0",
+    "selectors": [
+      [
+        "tests/happy_path/test_hp_005_transaction.py",
+        "test_hp_005_transaction_create_edit_search"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-034",
+    "title": "Transaction document persistence",
+    "priority": "P0",
+    "selectors": [
+      [
+        "tests/happy_path/test_hp_005_transaction.py",
+        "test_hp_005_transaction_create_edit_search"
+      ],
+      [
+        "tests/ui/test_transaction_page.py",
+        "test_positive_document_upload_and_delete"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-035",
+    "title": "Financial and buyer/seller validation",
+    "priority": "P0",
+    "selectors": [
+      [
+        "tests/ui/test_transaction_page.py",
+        "test_negative_financial_submission"
+      ],
+      [
+        "tests/ui/test_transaction_page.py",
+        "test_negative_same_client_both_roles"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-036",
+    "title": "Form 6 draft",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/happy_path/test_hp_009_forms.py",
+        "test_hp_009_form_draft_reopen"
+      ]
+    ],
+    "gap": "",
+    "parameter": "Form 6"
+  },
+  {
+    "id": "CR-037",
+    "title": "Form 6A draft",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/happy_path/test_hp_009_forms.py",
+        "test_hp_009_form_draft_reopen"
+      ]
+    ],
+    "gap": "",
+    "parameter": "Form 6A"
+  },
+  {
+    "id": "CR-038",
+    "title": "Form signing and PDF",
+    "priority": "P0",
+    "selectors": [
+      [
+        "tests/ui/forms/test_forms_signature_page.py",
+        "test_positive_save_drawn_signature"
+      ],
+      [
+        "tests/ui/forms/test_forms_functional_page.py",
+        "test_positive_download_valid_pdf"
+      ]
+    ],
+    "gap": "End-to-end client signing and completed status not established."
+  },
+  {
+    "id": "CR-039",
+    "title": "User creation and assigned role",
+    "priority": "P0",
+    "selectors": [
+      [
+        "tests/happy_path/test_hp_007_user_management.py",
+        "test_hp_007_add_user_and_verify_record"
+      ]
+    ],
+    "gap": "New user activation and effective permissions not established."
+  },
+  {
+    "id": "CR-040",
+    "title": "Activity audit trail",
+    "priority": "P0",
+    "selectors": [
+      [
+        "tests/ui/settings/test_activity_logs_page.py",
+        "test_positive_activity_search_by_client_id"
+      ],
+      [
+        "tests/ui/settings/test_activity_logs_page.py",
+        "test_positive_activity_modal_description_matches_row"
+      ]
+    ],
+    "gap": "Correlation to a newly executed critical action not established."
+  }
+]
