@@ -102,14 +102,33 @@ def open_client_profile(
             )
 
             # Wait for search/loading state to finish.
-            loading = profiles.table.locator(
-                ".ant-spin-spinning"
-            )
+            loading = profiles.table.locator("xpath=ancestor::*[contains(@class, 'ant-table-wrapper')][1]").locator(".ant-spin-spinning")
 
             expect(loading).to_have_count(
                 0,
                 timeout=20000,
             )
+
+            # An exact-ID search must wait for the target, not an old row.
+            if expected_id:
+                exact_link = profiles.rows.locator("td:first-child a[href]").filter(
+                    has_text=re.compile(rf"^\s*{re.escape(expected_id)}\s*$")
+                )
+                expect(exact_link).to_have_count(1, timeout=30000)
+                expect(exact_link).to_be_visible(timeout=10000)
+                row = profiles.rows.filter(has=page.locator(
+                    "td:first-child a[href]", has_text=re.compile(
+                        rf"^\s*{re.escape(expected_id)}\s*$")))
+                expect(row.locator("td").nth(2)).to_have_text(
+                    re.compile(rf"^\s*{re.escape(expected_type)}\s*$", re.I),
+                    timeout=10000,
+                )
+                exact_link.click()
+                expect(page).to_have_url(re.compile(
+                    rf".*/nolimit/app/profiles/{re.escape(expected_type)}/process"
+                ), timeout=20000)
+                print(f"Selected {client_type} profile from UI: {expected_id}")
+                return expected_id
 
             # Search results may temporarily be empty.
             try:

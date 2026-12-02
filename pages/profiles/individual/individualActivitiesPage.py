@@ -76,11 +76,12 @@ class IndividualActivitiesPage:
 
         expect(self.heading).to_be_visible(timeout=15000)
 
+        self.wait_for_table_ready()
         print("Individual Activities tab opened successfully.")
 
     def add_transaction_button(self):
-        return self.page.locator("button.primary-btn").filter(
-            has_text=re.compile(r"Add Transaction\s*$")
+        return self.page.locator("main button:not(.modal-z button)").filter(
+            has_text=re.compile(r"^\s*Add Transaction\s*$")
         )
 
     def open_add_modal(self):
@@ -139,15 +140,55 @@ class IndividualActivitiesPage:
     def search(self, value):
         self.search_input.fill(value)
         self.search_box.locator(".search-btn").click()
+        self.wait_for_table_ready()
 
     def clear_search(self):
         self.search_box.locator(".clear-btn").click()
         expect(self.search_input).to_be_empty()
+        self.wait_for_table_ready()
 
     def modal_field(self, name):
+        if name == "property":
+            return self.modal_select("property").locator("input[role=combobox]")
         return self.add_modal.locator(
             f'input[name="{name}"]'
         )
+
+    def wait_for_table_ready(self):
+        expect(self.table).to_be_visible(timeout=20000)
+        expect(self.table.locator("xpath=ancestor::*[contains(@class, 'ant-table-wrapper')][1]").locator(".ant-spin-spinning")).to_have_count(0, timeout=20000)
+        ready = self.table_rows.first.or_(self.table.locator(".ant-empty-description:visible"))
+        expect(ready.first).to_be_visible(timeout=20000)
+        # A bounded quiet period protects against the initial empty render.
+        import time
+        deadline = time.monotonic() + 20
+        previous = None
+        stable_since = time.monotonic()
+        while time.monotonic() < deadline:
+            rows = self.table_rows.all_text_contents()
+            if rows != previous or self.table.locator("xpath=ancestor::*[contains(@class, 'ant-table-wrapper')][1]").locator(".ant-spin-spinning").count():
+                previous = rows
+                stable_since = time.monotonic()
+            elif time.monotonic() - stable_since >= 1.5:
+                return
+            self.page.wait_for_timeout(150)
+        raise AssertionError("Activities table did not stabilize")
+
+    def fill_property_search(self, text):
+        control = self.modal_field("property")
+        if control.get_attribute("aria-expanded") != "true":
+            self.modal_select("property").locator(".ant-select-selector").click()
+        expect(control).to_be_editable(timeout=10000)
+        control.fill(text)
+        expect(control).to_have_value(text)
+
+    def select_new_property(self, address):
+        self.fill_property_search(address)
+        option = self.page.locator(".ant-select-dropdown:visible .ant-select-item-option").filter(
+            has_text=re.compile(r'^\s*Add ["“]' + re.escape(address) + r'["”]\s*$'))
+        expect(option).to_have_count(1, timeout=20000)
+        option.click()
+        expect(self.selected_value("property")).to_have_text(address)
 
     def modal_select(self, field_id):
         return self.add_modal.locator(
@@ -276,7 +317,7 @@ class IndividualActivitiesPage:
     def current_table_values(self, column_index):
         return [x.strip() for x in self.table_rows.locator(
             f"td:nth-child({column_index})"
-        ).all_text_contents()]
+        ).all_inner_texts()]
 
     def export_button(self):
         """The page toolbar Export button (not the modal action)."""
@@ -352,6 +393,7 @@ class IndividualActivitiesPage:
         return self.add_modal.locator(':scope > .modal-z-bg > .modal-z-card > .modal-z-close')
 
     def table_snapshot(self):
+        self.wait_for_table_ready()
         return [row.strip() for row in self.table_rows.all_text_contents()]
 
     def export_excel(self, scope, directory):
@@ -469,8 +511,11 @@ class IndividualActivitiesPage:
     def create_test_transaction(self, address, property_value="250000", amount="25000"):
         """Create a QA transaction and verify the saved address in the table."""
         import os
+        self.wait_for_table_ready()
+        expect(self.table_rows).to_have_count(0)
+        self.assert_empty_state()
         self.open_add_modal()
-        self.modal_field("property").fill(address)
+        self.select_new_property(address)
         self.modal_field("propertyValue").fill(property_value)
         self.modal_field("amount").fill(amount)
         chosen = {}
@@ -485,8 +530,17 @@ class IndividualActivitiesPage:
         chosen["transactionDate"] = self.fill_transaction_datetime(
             os.getenv("ACTIVITIES_TRANSACTION_DATETIME") or None
         )
-        for field in ("sellerClientIds", "buyerClientIds"):
-            chosen[field] = self.choose_party_client(field)
+        # The profile is already selected as a connected party. Do not add
+        # arbitrary unrelated clients or select the same client in both roles.
+        client_id = self.test_client_id
+        found = False
+        for role in ("Seller", "Buyer"):
+            self.select_party_tab(role)
+            if self.add_modal.get_by_text(client_id, exact=True).is_visible():
+                found = True
+                break
+        assert found, "Current profile is not preselected as a connected party"
+
 
         self.add_submit.click()
         try:
@@ -499,8 +553,10 @@ class IndividualActivitiesPage:
                 f"Transaction creation rejected: {errors!r}; selections={chosen!r}"
             ) from exc
 
-        self.search(address)
-        expect(self.table_rows).not_to_have_count(0, timeout=20000)
+        expect(self.table_rows).to_have_count(1, timeout=20000)
+        self.wait_for_table_ready()
+        expect(self.add_transaction_button()).to_be_hidden(timeout=20000)
+        expect(self.table_rows.locator("td:nth-child(4)")).to_have_text(self.test_client_id)
         assert any(
             address.lower() in value.lower()
             for value in self.current_table_values(2)

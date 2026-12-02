@@ -20,8 +20,7 @@ class IndividualProfilePage(IndividualDocumentsPage):
     )
 
     def __init__(self, page: Page):
-        self.page = page
-        self.heading = page.get_by_role("heading", name="Profile - Individual", exact=True)
+        super().__init__(page)
         self.back = page.locator("button.back-link").first
 
     def verify_shell(self):

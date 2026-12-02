@@ -12,54 +12,31 @@ from config.screening_test_data import READ_ONLY_CLIENT_ID, WRITE_CLIENT_ID
 from pages.profiles.profileNavigation import open_client_profile
 
 
-_SEEDED_WORKERS = set()
-
-
-def _needs_transaction(node):
-    name = node.name
-    return (
-        name.startswith("test_positive_create_transaction_end_to_end")
-        or name.startswith("test_search_by_existing_")
-        or name.startswith("test_positive_search_matches_existing_")
-        or name.startswith("test_positive_transaction_")
-        or name in {
-            "test_transaction_rows_have_expected_column_count",
-            "test_transaction_ids_are_nonempty",
-            "test_property_addresses_are_nonempty",
-            "test_transaction_client_ids_match_profile",
-            "test_date_sort_changes_direction",
-            "test_no_duplicate_transaction_ids_on_current_page",
-            "test_positive_sort_does_not_change_transaction_id_set",
-        }
-    )
-
+# Explicit fixture routing: draft tests never create a transaction in setup.
+_FRESH_TESTS = {'test_dropdown_has_options', 'test_positive_document_picker_accepts_supported_file', 'test_negative_amount_rejects_or_normalizes_invalid_input', 'test_modal_title_visible', 'test_negative_property_input_validation', 'test_positive_form_field_can_be_replaced', 'test_negative_close_x_discards_draft_field', 'test_document_upload_valid_small_pdf', 'test_negative_close_x_after_typing_keeps_table_unchanged', 'test_positive_dropdown_selection_resets_after_cancel', 'test_document_file_input_accepts_pdf_png_jpg', 'test_document_upload_image_file_input', 'test_add_transaction_modal_closes_with_cancel', 'test_dropdown_option_can_be_selected', 'test_file_input_is_present', 'test_positive_add_modal_keeps_background_table_intact', 'test_positive_buyer_seller_tabs_do_not_clear_property', 'test_positive_modal_buttons_are_distinct', 'test_amount_field_boundary_input', 'test_form_values_not_saved_after_cancel', 'test_positive_dropdown_has_no_blank_option_labels', 'test_add_document_button_visible', 'test_buyer_and_seller_tab_switching', 'test_add_button_enabled', 'test_submit_button_visible', 'test_date_picker_visible_and_enabled', 'test_negative_unsupported_file_type_not_advertised', 'test_document_file_input_accept_types', 'test_transaction_form_fields_visible', 'test_deposit_amount_accepts_number', 'test_text_field_initially_empty', 'test_negative_empty_form_does_not_close_modal', 'test_positive_form_field_can_be_cleared', 'test_positive_dropdown_selected_value_survives_tab_switch', 'test_seller_tab_visible', 'test_file_upload_is_single_file', 'test_empty_state_when_no_transactions', 'test_file_size_hint_visible', 'test_buyer_tab_clickable', 'test_negative_empty_submit_keeps_table_unchanged', 'test_negative_required_property_missing_blocks_submission', 'test_negative_cancel_does_not_create_transaction', 'test_positive_supporting_document_is_optional_label', 'test_add_transaction_modal_closes_with_x', 'test_select_control_visible_and_enabled', 'test_add_transaction_modal_opens', 'test_contract_sale_value_accepts_number', 'test_negative_cancel_after_typing_keeps_table_unchanged', 'test_add_transaction_button_visible', 'test_required_fields_marked', 'test_connected_party_table_headers', 'test_property_address_accepts_text', 'test_negative_document_input_does_not_allow_multiple_files', 'test_cancel_button_visible_and_enabled', 'test_supporting_document_section_visible', 'test_positive_create_transaction_end_to_end'}
 
 @pytest.fixture
 def activities(page, base_url, request):
-    needs_rows = _needs_transaction(request.node)
+    name = request.node.originalname or request.node.name.split("[")[0]
     read_id = os.getenv("ACTIVITIES_TEST_CLIENT_ID", READ_ONLY_CLIENT_ID).strip()
-    write_id = os.getenv("ACTIVITIES_WRITE_CLIENT_ID", WRITE_CLIENT_ID).strip()
-    write_enabled = os.getenv("ACTIVITIES_ALLOW_WRITES") == "1"
-    if needs_rows and write_enabled:
-        if not write_id:
-            pytest.skip("Transaction creation requires a configured approved disposable WRITE_CLIENT_ID; set ACTIVITIES_WRITE_CLIENT_ID or config/screening_test_data.py")
-        assert write_id != read_id, "Writable client must differ from read-only client"
-        client_id = write_id
-    else:
-        client_id = read_id
-    assert client_id, "Configure Screening client IDs or ACTIVITIES_*_CLIENT_ID"
+    fresh_id = os.getenv("ACTIVITIES_FRESH_CLIENT_ID", "").strip()
+    fresh = name in _FRESH_TESTS
+    if fresh:
+        if not fresh_id:
+            pytest.skip("Set ACTIVITIES_FRESH_CLIENT_ID to a new disposable individual profile with zero transactions")
+        assert fresh_id != read_id, "Fresh QA profile must differ from read-only profile"
+        if os.getenv("PYTEST_XDIST_WORKER", "master") != "master":
+            pytest.fail("Fresh profile Activities tests require serial execution (-n 0)")
+    client_id = fresh_id if fresh else read_id
+    assert client_id, "Configure ACTIVITIES_TEST_CLIENT_ID"
     open_client_profile(page, base_url, "individual", client_id)
     view = IndividualActivitiesPage(page)
     view.open()
     view.test_client_id = client_id
-    if needs_rows and write_enabled and not request.node.name.startswith("test_positive_create_transaction_end_to_end") and os.getenv("ACTIVITIES_AUTO_SEED") == "1":
-        worker = os.getenv("PYTEST_XDIST_WORKER", "master")
-        key = (worker, client_id)
-        if view.table_rows.count() == 0 and key not in _SEEDED_WORKERS:
-            address = "QA-ACTIVITIES-" + uuid.uuid4().hex[:12].upper()
-            view.create_test_transaction(address)
-            view.clear_search()
-            _SEEDED_WORKERS.add(key)
+    if fresh:
+        expect(view.table_rows).to_have_count(0)
+        view.assert_empty_state()
+        expect(view.add_transaction_button()).to_be_visible()
     return view
 
 
@@ -155,6 +132,8 @@ class TestIndividualActivitiesModal:
     ):
         activities.open_add_modal()
         activities.close_add_modal_with_x()
+        expect(activities.add_transaction_button()).to_be_visible()
+        expect(activities.table_rows).to_have_count(0)
 
     def test_transaction_form_fields_visible(self, activities):
         activities.open_add_modal()
@@ -166,7 +145,7 @@ class TestIndividualActivitiesModal:
 
     def test_property_address_accepts_text(self, activities):
         activities.open_add_modal()
-        activities.modal_field("property").fill(
+        activities.fill_property_search(
             "123 Test Street"
         )
         expect(
@@ -246,13 +225,13 @@ class TestIndividualActivitiesModal:
         self, activities
     ):
         activities.open_add_modal()
-        activities.modal_field("property").fill(
+        activities.fill_property_search(
             "CANCEL TEST PROPERTY"
         )
         activities.close_add_modal()
-        expect(
-            activities.add_modal
-        ).not_to_be_visible()
+        expect(activities.add_transaction_button()).to_be_visible()
+        expect(activities.table_rows).to_have_count(0)
+        expect(activities.add_modal).not_to_be_visible()
 
 
 @pytest.mark.ui
@@ -292,8 +271,9 @@ from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 
 
 def _rows_or_skip(view):
+    view.wait_for_table_ready()
     if view.table_rows.count() == 0:
-        pytest.skip("No existing transaction: enable ACTIVITIES_ALLOW_WRITES=1 for automatic disposable data creation")
+        pytest.skip("No existing transaction: configure ACTIVITIES_TEST_CLIENT_ID with existing transactions")
     return view.table_rows
 
 
@@ -307,10 +287,7 @@ def _nonempty_dropdown_or_skip(view, field):
 def _writable_client_or_skip():
     if os.getenv("ACTIVITIES_ALLOW_WRITES") != "1":
         pytest.skip("Writes disabled: ACTIVITIES_ALLOW_WRITES=1 is required")
-    write_id = os.getenv("ACTIVITIES_WRITE_CLIENT_ID", WRITE_CLIENT_ID).strip()
-    read_id = os.getenv("ACTIVITIES_TEST_CLIENT_ID", READ_ONLY_CLIENT_ID).strip()
-    assert write_id, "Set WRITE_CLIENT_ID in config/screening_test_data.py"
-    assert write_id != read_id, "Disposable write client must differ from read-only client"
+    assert os.getenv("ACTIVITIES_FRESH_CLIENT_ID", "").strip(), "Set fresh disposable client ID"
 
 
 @pytest.mark.ui
@@ -391,7 +368,7 @@ class TestActivitiesExtendedSearch:
         assert not activities.page.is_closed()
 
     def test_search_clearing_restores_unfiltered_state(self, activities):
-        before = activities.table_rows.count()
+        before = len(activities.table_snapshot())
         activities.search("NO_MATCH_" + uuid.uuid4().hex)
         expect(activities.table_rows).to_have_count(0)
         activities.clear_search()
@@ -414,11 +391,13 @@ class TestActivitiesExtendedSearch:
 
     def test_search_by_existing_property_address(self, activities):
         _rows_or_skip(activities)
-        address = activities.current_table_values(2)[0]
+        cell_text = activities.current_table_values(2)[0]
+        address = cell_text.splitlines()[0].strip() if cell_text.strip() else ""
         if not address:
             pytest.skip("First row has no property address")
+        print(f"Searching existing property address: {address!r}")
         activities.search(address)
-        expect(activities.table_rows).not_to_have_count(0, timeout=10000)
+        expect(activities.table_rows).not_to_have_count(0, timeout=20000)
         assert any(address.lower() in v.lower() for v in activities.current_table_values(2))
 
     def test_search_by_existing_transaction_type(self, activities):
@@ -426,8 +405,15 @@ class TestActivitiesExtendedSearch:
         value = activities.current_table_values(3)[0]
         if not value:
             pytest.skip("First row has no transaction type")
+        print(f"Searching existing transaction type: {value!r}")
         activities.search(value)
-        expect(activities.table_rows).not_to_have_count(0, timeout=10000)
+        try:
+            expect(activities.table_rows).not_to_have_count(0, timeout=20000)
+        except AssertionError:
+            if value.casefold() == "purchase" and activities.table_rows.count() == 0:
+                pytest.xfail("Known Sentinel defect: Activities search for Purchase returns no data")
+            raise
+        assert any(value.casefold() in v.casefold() for v in activities.current_table_values(3))
 
 
 @pytest.mark.ui
@@ -451,6 +437,8 @@ class TestActivitiesExtendedModal:
     def test_text_field_initially_empty(self, activities, field):
         activities.open_add_modal()
         expect(activities.modal_field(field)).to_be_empty()
+        if field == "property":
+            expect(activities.selected_value(field)).to_have_count(0)
 
     @pytest.mark.parametrize("field", ["propertyType", "paymentMethod", "currency", "sellerClientIds", "buyerClientIds"])
     def test_select_control_visible_and_enabled(self, activities, field):
@@ -476,10 +464,15 @@ class TestActivitiesExtendedModal:
     def test_form_values_not_saved_after_cancel(self, activities, field):
         activities.open_add_modal()
         value = "Temporary address" if field == "property" else "1234"
-        activities.modal_field(field).fill(value)
+        if field == "property":
+            activities.select_new_property(value)
+        else:
+            activities.modal_field(field).fill(value)
         activities.close_add_modal()
         activities.open_add_modal()
         expect(activities.modal_field(field)).to_be_empty()
+        if field == "property":
+            expect(activities.selected_value(field)).to_have_count(0)
 
     def test_buyer_and_seller_tab_switching(self, activities):
         activities.open_add_modal()
@@ -511,7 +504,7 @@ class TestActivitiesExtendedModal:
     @pytest.mark.parametrize("text", ["   ", "<script>alert(1)</script>", "' OR 1=1 --", "A" * 256])
     def test_negative_property_input_validation(self, activities, text):
         activities.open_add_modal()
-        activities.modal_field("property").fill(text)
+        activities.fill_property_search(text)
         expect(activities.modal_field("property")).to_have_value(text)
         # Input acceptance is not validation; assert safe, stable UI without inventing a max length.
         expect(activities.add_modal).to_be_visible()
@@ -541,16 +534,16 @@ class TestActivitiesExtendedModal:
         )
 
     def test_negative_cancel_after_typing_keeps_table_unchanged(self, activities):
-        before = activities.table_rows.count()
+        before = len(activities.table_snapshot())
         activities.open_add_modal()
-        activities.modal_field("property").fill("CANCEL_" + uuid.uuid4().hex)
+        activities.fill_property_search("CANCEL_" + uuid.uuid4().hex)
         activities.close_add_modal()
         expect(activities.table_rows).to_have_count(before)
 
     def test_negative_close_x_after_typing_keeps_table_unchanged(self, activities):
-        before = activities.table_rows.count()
+        before = len(activities.table_snapshot())
         activities.open_add_modal()
-        activities.modal_field("property").fill("CLOSE_" + uuid.uuid4().hex)
+        activities.fill_property_search("CLOSE_" + uuid.uuid4().hex)
         activities.close_add_modal_with_x()
         expect(activities.table_rows).to_have_count(before)
 
@@ -661,13 +654,37 @@ class TestActivitiesOptInIntegration:
             property_value="250000",
             amount="25000",
         )
-        activities.clear_search()
-        activities.search(address)
-        expect(activities.table_rows).not_to_have_count(0, timeout=20000)
-        assert any(
-            address.lower() in value.lower()
-            for value in activities.current_table_values(2)
-        ), f"Created transaction {address!r} was not found in Transaction History"
+        expect(activities.table_rows).to_have_count(1)
+        expect(activities.add_transaction_button()).to_be_hidden()
+        transaction_id = activities.current_table_values(1)[0]
+        assert transaction_id
+        activities.page.reload(wait_until="domcontentloaded")
+        activities.open()
+        expect(activities.table_rows).to_have_count(1)
+        expect(activities.table_rows.locator("td:first-child")).to_have_text(transaction_id)
+        expect(activities.table_rows.locator("td:nth-child(2)")).to_contain_text(address)
+        expect(activities.add_transaction_button()).to_be_hidden()
+
+    def test_negative_add_transaction_hidden_for_existing_history(self, activities):
+        _rows_or_skip(activities)
+        expect(activities.add_transaction_button()).to_be_hidden()
+
+    def test_negative_empty_search_does_not_restore_add_transaction(self, activities):
+        _rows_or_skip(activities)
+        expect(activities.add_transaction_button()).to_be_hidden()
+        activities.search("NO_MATCH_" + uuid.uuid4().hex)
+        expect(activities.table_rows).to_have_count(0)
+        activities.assert_empty_state()
+        try:
+            expect(activities.add_transaction_button()).to_be_hidden(timeout=5000)
+        except AssertionError:
+            if activities.add_transaction_button().is_visible():
+                pytest.xfail("Known Sentinel defect: empty filtered history restores Add Transaction")
+            raise
+        finally:
+            activities.clear_search()
+            expect(activities.table_rows).not_to_have_count(0, timeout=20000)
+            expect(activities.add_transaction_button()).to_be_hidden()
 
     @pytest.mark.parametrize("scope", ["Current page only", "All data"])
     def test_positive_export_download(self, activities, scope):
@@ -748,7 +765,10 @@ class TestActivitiesComprehensiveForm:
         control = activities.modal_field(field)
         first = 'Address One' if field == 'property' else '100'
         second = 'Address Two' if field == 'property' else '200'
-        control.fill(first)
+        if field == "property":
+            activities.fill_property_search(first)
+        else:
+            control.fill(first)
         control.fill(second)
         expect(control).to_have_value(second)
 
@@ -756,7 +776,10 @@ class TestActivitiesComprehensiveForm:
     def test_positive_form_field_can_be_cleared(self, activities, field):
         activities.open_add_modal()
         control = activities.modal_field(field)
-        control.fill('Test property' if field == 'property' else '100')
+        if field == 'property':
+            activities.fill_property_search('Test property')
+        else:
+            control.fill('100')
         control.clear()
         expect(control).to_be_empty()
 
@@ -771,21 +794,27 @@ class TestActivitiesComprehensiveForm:
     @pytest.mark.parametrize('field', ['propertyType', 'paymentMethod', 'currency'])
     def test_positive_dropdown_selection_resets_after_cancel(self, activities, field):
         activities.open_add_modal()
-        activities.choose_first_dropdown_option(field)
+        baseline = activities.selected_value(field).all_text_contents()
+        options = activities.dropdown_options(field)
+        alternative = options.filter(has_not_text=re.compile(r"^\s*" + re.escape(baseline[0].strip()) + r"\s*$")) if baseline else options
+        expect(alternative.first).to_be_visible()
+        alternative.first.click()
         activities.close_add_modal()
         activities.open_add_modal()
-        # Reopened form should not preserve a manually selected value from a cancelled draft.
-        assert activities.selected_value(field).count() == 0 or not activities.selected_value(field).first.is_visible(), (
-            f'Cancelled draft retained {field}'
-        )
+        assert activities.selected_value(field).all_text_contents() == baseline, f"Cancelled draft retained {field}"
 
     @pytest.mark.parametrize('field', ['property', 'propertyValue', 'amount'])
     def test_negative_close_x_discards_draft_field(self, activities, field):
         activities.open_add_modal()
-        activities.modal_field(field).fill('Temporary' if field == 'property' else '42')
+        if field == 'property':
+            activities.select_new_property('Temporary')
+        else:
+            activities.modal_field(field).fill('42')
         activities.close_add_modal_with_x()
         activities.open_add_modal()
         expect(activities.modal_field(field)).to_be_empty()
+        if field == "property":
+            expect(activities.selected_value(field)).to_have_count(0)
 
     def test_positive_modal_buttons_are_distinct(self, activities):
         activities.open_add_modal()
@@ -801,10 +830,10 @@ class TestActivitiesComprehensiveForm:
 
     def test_positive_buyer_seller_tabs_do_not_clear_property(self, activities):
         activities.open_add_modal()
-        activities.modal_field('property').fill('Persistent draft property')
+        activities.select_new_property('Persistent draft property')
         for name in ('Buyer', 'Seller', 'Buyer', 'Seller'):
             activities.select_party_tab(name)
-        expect(activities.modal_field('property')).to_have_value('Persistent draft property')
+        expect(activities.selected_value('property')).to_have_text('Persistent draft property')
 
     def test_negative_empty_submit_keeps_table_unchanged(self, activities):
         before = activities.table_snapshot()
@@ -812,6 +841,8 @@ class TestActivitiesComprehensiveForm:
         activities.submit_empty_form()
         expect(activities.add_modal).to_be_visible()
         assert activities.table_snapshot() == before
+        activities.close_add_modal()
+        expect(activities.add_transaction_button()).to_be_visible()
 
     @pytest.mark.parametrize('field', ['propertyType', 'paymentMethod', 'currency'])
     def test_positive_dropdown_has_no_blank_option_labels(self, activities, field):

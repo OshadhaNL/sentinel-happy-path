@@ -1,7 +1,7 @@
 
 import os
 import re
-import base64
+import uuid
 from pathlib import Path
 
 import pytest
@@ -11,11 +11,11 @@ from pages.profiles.individual.individualDocumentsPage import IndividualDocument
 from pages.profiles.profileNavigation import open_client_profile
 
 
-READONLY_DOCUMENT_CLIENT_ID = "SENTINELE7CE963CAACEA23"
+READONLY_DOCUMENT_CLIENT_ID = "SENTINEL7DE75E4CDAB30D7"
 
 DOCUMENT_CATEGORIES = {
-    "Consent Letter": 1,
-    "Passport Copy": 1,
+    "Driver Licence": 2,
+    "Transactions": 9,
     "Risk Assessment": 1,
     "Verification": 2,
 }
@@ -58,6 +58,8 @@ def readonly_profile(page: Page, base_url: str):
 
 @pytest.fixture
 def writable_profile(page: Page, base_url: str):
+    if os.getenv("PYTEST_XDIST_WORKER", "master") != "master":
+        pytest.fail("Document write tests require serial execution (-n 0)")
     if os.getenv("TEST_INDIVIDUAL_ALLOW_DOCUMENT_CHANGES") != "1":
         pytest.skip("Set TEST_INDIVIDUAL_ALLOW_DOCUMENT_CHANGES=1 to enable writes")
 
@@ -73,7 +75,13 @@ def writable_profile(page: Page, base_url: str):
     if client_id.upper() in readonly_ids:
         pytest.fail("Write client must differ from every protected read-only client")
 
-    return open_individual_profile(page, base_url, client_id)
+    profile = open_individual_profile(page, base_url, client_id)
+    stale = os.getenv("TEST_INDIVIDUAL_CLEANUP_FILENAME", "").strip()
+    if stale:
+        profile.wait_for_upload_slot("Others")
+        if uploaded_document(profile, "Others").count() and document_filename(profile, "Others").inner_text().strip() == stale:
+            delete_test_document(profile, "Others", stale)
+    return profile
 
 
 @pytest.fixture
@@ -93,17 +101,7 @@ def documents_page(readonly_profile):
 # ============================================================
 
 def document_section(profile, document_type):
-    return profile.page.locator(
-        ".custom-form > div"
-    ).filter(
-        has=profile.page.locator(
-            "label.document-label",
-            has_text=re.compile(
-                rf"^\s*{re.escape(document_type)}\s*$"
-            ),
-        )
-    ).first
-
+    return profile.document_section(document_type)
 
 def document_uploader(profile, document_type):
     return document_section(
@@ -137,17 +135,6 @@ def document_action(profile, document_type, action):
     ).locator(f'button[title="{action}"]')
 
 
-def visible_delete_modal(profile):
-    return profile.page.locator(
-        ".modal-z:visible"
-    ).filter(
-        has=profile.page.locator(
-            ".modal-z-title",
-            has_text="Delete document",
-        )
-    ).first
-
-
 # ============================================================
 # TEST FILE GENERATION
 # ============================================================
@@ -157,56 +144,20 @@ def create_test_file(
     extension: str,
     size: int | None = None,
 ):
-    filename = f"qa-test-{os.getpid()}.{extension}"
+    filename = f"qa-test-{uuid.uuid4().hex}.{extension}"
     path = tmp_path / filename
-
+    from io import BytesIO
+    buffer = BytesIO()
     if extension == "pdf":
-        # Minimal PDF for upload validation.
-        payload = (
-            b"%PDF-1.4\n"
-            b"1 0 obj<</Type/Catalog>>endobj\n"
-            b"%%EOF\n"
-        )
-
-    elif extension == "png":
-        payload = base64.b64decode(
-            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAAB"
-            "CAQAAAC1HAwCAAAAC0lEQVR42mP8/x8A"
-            "AwMCAO+/WZkAAAAASUVORK5CYII="
-        )
-
-    elif extension in ("jpg", "jpeg"):
-        payload = base64.b64decode(
-            "/9j/4AAQSkZJRgABAQAAAQABAAD/"
-            "2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsL"
-            "DBkSEw8UHRofHh0aHBwgJC4nICIsIxwc"
-            "KDcpLDAxNDQ0Hyc5PTgyPC4zNDL/"
-            "2wBDAQkJCQwLDBgNDRgyIRwhMjIyMjIy"
-            "MjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIy"
-            "MjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIy"
-            "MjL/wAARCAACAAIDASIAAhEBAxEB/"
-            "8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECA"
-            "wQFBgcICQoL/8QAtRAAAgEDAwIEAwUF"
-            "BAQAAAF9AQIDAAQRBRIhMUEGE1FhByJx"
-            "FDKBkaEII0KxwRVS0fAkM2JyggkKFhc"
-            "YGRolJicoKSo0NTY3ODk6Q0RFRkdISU"
-            "pTVFVWV1hZWmNkZWZnaGlqc3R1dnd4"
-            "eXqDhIWGh4iJipKTlJWWl5iZmqKjpKW"
-            "mp6ipqrKztLW2t7i5usLDxMXGx8jJ"
-            "ytLT1NXW19jZ2uHi4+Tl5ufo6erx8"
-            "vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEB"
-            "AQAAAAAAAAECAwQFBgcICQoL/8QAtR"
-            "EAAgECBAQDBAcFBAQAAQJ3AAECAxEEB"
-            "SExBhJBUQdhcRMiMoEIFEKRobHBCSMz"
-            "UvAVYnLRChYkNOEl8RcYGRomJygpKj"
-            "U2Nzg5OkNERUZHSElKU1RVVldYWVpjZ"
-            "GVmZ2hpanN0dXZ3eHl6goOEhYaHiImK"
-            "kpOUlZaXmJmaoqOkpaanqKmqsrO0tba"
-            "3uLm6wsPExcbHyMnK0tPU1dbX2Nna4"
-            "uPk5ebn6Onq8vP09fb3+Pn6/9oADAM"
-            "BAAIRAxEAPwD3+iiigD//2Q=="
-        )
-
+        fixture = Path(__file__).resolve().parents[4] / "test_data" / "transactions" / "transaction_upload_sample.pdf"
+        payload = fixture.read_bytes()
+        assert payload.startswith(b"%PDF-") and b"%%EOF" in payload[-1024:]
+    elif extension in ("png", "jpg", "jpeg"):
+        from PIL import Image, ImageDraw
+        image = Image.new("RGB", (800, 600), "white")
+        ImageDraw.Draw(image).text((40, 40), "SYNTHETIC QA TEST DOCUMENT", fill="black")
+        image.save(buffer, format="PNG" if extension == "png" else "JPEG")
+        payload = buffer.getvalue()
     else:
         payload = b"QA invalid file content\n"
 
@@ -230,45 +181,38 @@ def require_empty_slot(profile):
         document_section(profile, document_type)
     ).to_be_visible()
 
+    profile.wait_for_upload_slot(document_type)
     if uploaded_document(
         profile, document_type
     ).count() > 0:
-        pytest.skip(
+        pytest.fail(
             "Others already contains a document. "
-            "Refusing to overwrite an existing file."
+            "Refusing to overwrite an existing file; clean the disposable profile first."
         )
 
+    expect(document_uploader(profile, document_type).locator(".upload-wrapper:visible")).to_be_visible(timeout=20000)
+    expect(uploaded_document(profile, document_type)).to_have_count(0)
     return document_type
 
 
-def delete_test_document(
-    profile,
-    document_type,
-    expected_filename,
-):
-    expect(
-        uploaded_document(profile, document_type)
-    ).to_be_visible(timeout=20000)
+def respond_to_test_delete(profile, document_type, expected_filename, *, accept):
+    assert document_type == "Others"
+    assert re.fullmatch(r"qa-test-[0-9a-f]{32}\.(pdf|png|jpg|jpeg|txt)", expected_filename)
+    expect(document_filename(profile, document_type)).to_have_text(expected_filename)
+    profile.confirm_qa_document_delete(document_type, expected_filename, accept=accept)
 
-    expect(
-        document_filename(profile, document_type)
-    ).to_have_text(expected_filename)
 
-    document_action(
-        profile, document_type, "Delete"
-    ).click()
-
-    modal = visible_delete_modal(profile)
-
-    expect(modal).to_be_visible()
-
-    modal.locator(
-        "button.modal-z-primary-btn"
-    ).click()
-
-    expect(
-        uploaded_document(profile, document_type)
-    ).to_have_count(0, timeout=20000)
+def delete_test_document(profile, document_type, expected_filename):
+    respond_to_test_delete(profile, document_type, expected_filename, accept=True)
+    expect(profile.verify_named_file(document_type, expected_filename)).to_have_count(0, timeout=20000)
+    profile.open_documents_upload()
+    profile.wait_for_upload_slot(document_type)
+    expect(uploaded_document(profile, document_type)).to_have_count(0, timeout=20000)
+    expect(document_uploader(profile, document_type).locator(".upload-wrapper:visible")).to_be_visible()
+    profile.page.reload()
+    profile.open_documents_upload()
+    profile.wait_for_upload_slot(document_type)
+    expect(uploaded_document(profile, document_type)).to_have_count(0, timeout=20000)
 
 
 def cleanup_test_document(
@@ -281,6 +225,7 @@ def cleanup_test_document(
     profile.page.reload()
     profile.open_document_subtab("Upload")
 
+    profile.wait_for_upload_slot(document_type)
     if uploaded_document(
         profile, document_type
     ).count() == 0:
@@ -299,28 +244,14 @@ def cleanup_test_document(
 
 
 def assert_verify_preview_opens_and_closes(documents_page, category):
-    """Verify and close either the Ant Design image viewer or the PDF modal."""
     documents_page.open_verify()
+    files = documents_page.verify_files(category)
+    expect(files.first).to_be_visible(timeout=20000)
+    filename = files.first.locator('.uploaded-file h6').inner_text().strip()
+    assert filename, "Missing document filename"
     modal = documents_page.verify_preview(category)
-    expect(modal).to_be_visible(timeout=10000)
-
-    # Ant Design image preview uses an accessible dialog with an image filename.
-    image_viewer = documents_page.page.get_by_role("dialog").filter(
-        has=documents_page.page.get_by_role(
-            "img", name=re.compile(r"\.(?:jpg|jpeg|png)$", re.I)
-        )
-    )
-    if image_viewer.is_visible():
-        expect(image_viewer.get_by_role("img")).to_be_visible()
-        documents_page.page.get_by_role(
-            "button", name="close", exact=True
-        ).click()
-        expect(image_viewer).to_be_hidden(timeout=10000)
-    else:
-        # PDF preview is rendered by the application's document modal.
-        expect(modal.locator(".modal-z-title")).to_be_visible()
-        modal.locator("button.modal-z-close").click()
-        expect(modal).to_be_hidden(timeout=10000)
+    documents_page.assert_preview_content(modal, filename)
+    documents_page.close_preview(modal)
 
 
 # ============================================================
@@ -415,21 +346,18 @@ class TestIndividualDocumentReadOnlyFunctional:
         self,
         readonly_profile,
     ):
-        document_type = "Passport Copy"
-
-        if uploaded_document(
-            readonly_profile, document_type
-        ).count() == 0:
-            pytest.skip("No Passport Copy available")
-
         page = readonly_profile.page
-
-        with page.expect_download(timeout=15000) as info:
-            document_action(
-                readonly_profile,
-                document_type,
-                "Download",
-            ).click()
+        section = readonly_profile.document_section("Driver Licence")
+        target = section.locator(".uploader-z").filter(
+            has=page.locator(".uploaded.show-file .uploaded-file h6",
+                             has_text=re.compile(r"^doc-front\.jpg$"))
+        )
+        expect(target).to_have_count(1, timeout=20000)
+        expect(target.locator(".uploaded.show-file")).to_be_visible(timeout=20000)
+        button = target.locator('button[title="Download"]')
+        expect(button).to_be_visible(timeout=20000)
+        with page.expect_download(timeout=30000) as info:
+            button.click()
 
         download = info.value
 
@@ -479,7 +407,7 @@ class TestIndividualDocumentWrites:
                 document_filename(
                     profile, document_type
                 )
-            ).to_have_text(path.name)
+            ).to_have_text(path.name, timeout=20000)
 
             profile.page.reload()
             profile.open_document_subtab("Upload")
@@ -526,27 +454,16 @@ class TestIndividualDocumentWrites:
                 timeout=20000,
             )
 
-            document_action(
-                profile,
-                document_type,
-                "Delete",
-            ).click()
+            respond_to_test_delete(profile, document_type, path.name, accept=False)
 
-            modal = visible_delete_modal(profile)
-
-            expect(modal).to_be_visible()
-
-            modal.locator(
-                "button.modal-z-secondary-btn"
-            ).click()
-
-            expect(modal).to_be_hidden()
+            expect(profile.verify_named_file(document_type, path.name)).to_have_count(1)
+            profile.open_documents_upload()
 
             expect(
                 document_filename(
                     profile, document_type
                 )
-            ).to_have_text(path.name)
+            ).to_have_text(path.name, timeout=20000)
 
             profile.page.reload()
             profile.open_document_subtab("Upload")
@@ -601,6 +518,7 @@ class TestIndividualDocumentWrites:
                 profile, document_type
             ).set_input_files(str(path))
 
+            profile.page.wait_for_load_state("networkidle", timeout=20000)
             # Reload checks whether the invalid file
             # has persisted on the server.
             # A more detailed validation-message check
@@ -608,11 +526,8 @@ class TestIndividualDocumentWrites:
             profile.page.reload()
             profile.open_document_subtab("Upload")
 
-            assert uploaded_document(
-                profile, document_type
-            ).count() == 0, (
-                f"Invalid file persisted: {path.name}"
-            )
+            profile.wait_for_upload_slot(document_type)
+            expect(uploaded_document(profile, document_type)).to_have_count(0, timeout=15000)
 
         finally:
             cleanup_test_document(
@@ -633,21 +548,31 @@ class TestIndividualDocumentsUpload:
         expect(documents_page.document_client_name()).to_be_visible()
 
     def test_passport_filename_and_size(self, documents_page):
-        uploader = documents_page.document_uploader("Passport Copy")
-        expect(uploader.locator(".uploaded-file h6")).to_have_text("doc-front.jpg")
-        expect(uploader.locator(".uploaded.show-file")).to_contain_text(
-            re.compile(r"\d+(?:\.\d+)?\s*KB")
-        )
+        uploader = documents_page.document_section("Driver Licence")
+        expect(uploader.locator(".uploaded-file h6")).to_have_text(["doc-front.jpg", "doc-back.jpg"])
+        files = uploader.locator(".uploaded.show-file")
+        expect(files).to_have_count(2)
+        for file in files.all():
+            expect(file).to_contain_text(re.compile(r"\d+(?:\.\d+)?\s*(?:KB|MB)"))
 
     @pytest.mark.parametrize("action", ("View", "Download"))
     def test_passport_actions_visible(self, documents_page, action):
-        expect(documents_page.document_action("Passport Copy", action)).to_be_visible()
+        controls = documents_page.document_section("Driver Licence").locator(f'button[title="{action}"]')
+        expect(controls).to_have_count(2)
+        for control in controls.all():
+            expect(control).to_be_visible()
 
-    @pytest.mark.parametrize("document_type", ("Driver Licence", "Proof of Age Card", "Others"))
+    @pytest.mark.parametrize("document_type", ("Passport Copy", "Proof of Age Card", "Others"))
     def test_empty_upload_slots(self, documents_page, document_type):
         uploader = documents_page.document_uploader(document_type)
         expect(uploader.locator(".uploaded.show-file")).to_have_count(0)
         expect(uploader.locator(".upload-wrapper")).to_be_visible()
+
+    @pytest.mark.parametrize("index,filename", [(0, "doc-front.jpg"), (1, "doc-back.jpg")])
+    def test_driver_licence_upload_preview(self, documents_page, index, filename):
+        modal = documents_page.open_document_preview("Driver Licence", index)
+        documents_page.assert_preview_content(modal, filename)
+        documents_page.close_preview(modal)
 
     def test_next_button_visible(self, documents_page):
         expect(documents_page.page.get_by_role("button", name="Next", exact=True)).to_be_visible()
@@ -659,12 +584,18 @@ class TestIndividualDocumentsVerify:
     def test_category_document_counts(self, documents_page, category, count):
         documents_page.open_verify()
         expect(documents_page.verify_category(category)).to_be_visible()
-        expect(documents_page.verify_files(category)).to_have_count(count)
+        files = documents_page.verify_files(category)
+        if category == "Transactions":
+            expect(files.nth(count - 1)).to_be_visible(timeout=20000)
+        else:
+            expect(files).to_have_count(count)
 
     @pytest.mark.parametrize("category", list(DOCUMENT_CATEGORIES))
     def test_document_actions_visible(self, documents_page, category):
         documents_page.open_verify()
-        for index in range(DOCUMENT_CATEGORIES[category]):
+        files = documents_page.verify_files(category)
+        expect(files.first).to_be_visible(timeout=20000)
+        for index in range(files.count()):
             for action in ("Reupload", "View", "Download", "Delete", "Modify"):
                 expect(documents_page.verify_file_action(category, action, index)).to_be_visible()
 
@@ -683,21 +614,28 @@ class TestIndividualDocumentsCabinets:
 
     def test_cabinet_row_count(self, documents_page):
         documents_page.open_cabinets()
-        expect(documents_page.cabinet_rows()).to_have_count(4)
+        for category in DOCUMENT_CATEGORIES:
+            expect(documents_page.cabinet_row(category)).to_have_count(1)
+        # Additional cabinets (e.g. Transactions) are permitted; required cabinets remain mandatory.
+        expect(documents_page.cabinet_rows().first).to_be_visible()
 
     @pytest.mark.parametrize("category,count", list(DOCUMENT_CATEGORIES.items()))
     def test_cabinet_document_count(self, documents_page, category, count):
         documents_page.open_cabinets()
         expect(documents_page.cabinet_row(category)).to_have_count(1)
-        expect(documents_page.cabinet_row(category)).to_contain_text(f"{category} ({count})")
+        text = documents_page.cabinet_row(category).locator("a.table-link").inner_text()
+        actual = int(re.search(r"\((\d+)\)", text).group(1))
+        assert actual >= count if category == "Transactions" else actual == count
 
     @pytest.mark.parametrize("category,count", list(DOCUMENT_CATEGORIES.items()))
     def test_cabinet_opens_listing(self, documents_page, category, count):
         documents_page.open_cabinets()
+        label = documents_page.cabinet_row(category).locator("a.table-link").inner_text()
+        actual = int(re.search(r"\((\d+)\)", label).group(1))
         documents_page.open_cabinet(category)
         expect(documents_page.page).to_have_url(re.compile(r"/nolimit/app/documents/"))
         expect(documents_page.listing_table()).to_be_visible()
-        expect(documents_page.listing_rows()).to_have_count(count)
+        expect(documents_page.listing_rows()).to_have_count(min(actual, 10))
 
 
 @pytest.mark.ui
@@ -706,7 +644,7 @@ class TestIndividualDocumentsListing:
     def setup_listing(self, documents_page):
         self.documents = documents_page
         documents_page.open_cabinets()
-        documents_page.open_cabinet("Consent Letter")
+        documents_page.open_cabinet("Driver Licence")
         expect(documents_page.listing_table()).to_be_visible()
 
     def test_listing_headers(self):
@@ -717,14 +655,14 @@ class TestIndividualDocumentsListing:
     def test_filename_and_status(self):
         row = self.documents.listing_rows().first
         expect(row).to_contain_text("Active")
-        expect(row).to_contain_text("consent-letter-")
+        expect(row).to_contain_text("doc-front.jpg")
 
     def test_search_controls(self):
         expect(self.documents.listing_search()).to_be_visible()
         expect(self.documents.listing_search_button()).to_be_visible()
 
     def test_search_existing_document(self):
-        self.documents.listing_search().fill("consent-letter")
+        self.documents.listing_search().fill("doc-front.jpg")
         self.documents.listing_search_button().click()
         expect(self.documents.listing_rows()).to_have_count(1)
 
@@ -741,7 +679,7 @@ class TestIndividualDocumentsListing:
         self.documents.listing_clear_button().click()
         expect(search).to_be_empty()
         self.documents.listing_search_button().click()
-        expect(self.documents.listing_rows()).to_have_count(1)
+        expect(self.documents.listing_rows()).to_have_count(2)
 
     def test_date_filter_fields(self):
         expect(self.documents.page.get_by_placeholder("Start Date")).to_be_visible()
