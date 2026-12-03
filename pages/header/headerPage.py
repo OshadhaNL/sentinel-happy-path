@@ -3,6 +3,10 @@ import re
 from playwright.sync_api import Page, expect
 
 
+class ThemeRestorationIssue(AssertionError):
+    """Known application issue: stable theme differs after restoration."""
+
+
 class HeaderPage:
 
     TIMEOUT = 30000
@@ -621,47 +625,42 @@ class HeaderPage:
     # THEME METHODS
     # ==============================================
 
-    def get_theme(self):
-
-        # Read the rendered header background rather than
-        # assuming where the application's dark class lives.
-        return self.header.evaluate(
-            """element => getComputedStyle(
-                element
-            ).backgroundColor"""
+    def get_theme(self, previous=None):
+        # Wait for a stable rendered colour, not an intermediate transition.
+        handle = self.page.wait_for_function(
+            """previous => {
+                const header = document.querySelector('nav.navbar');
+                if (!header) return false;
+                const color = getComputedStyle(header).backgroundColor;
+                const now = performance.now();
+                const state = window.__qaHeaderThemeSample;
+                if (!state || state.color !== color || state.previous !== previous) {
+                    window.__qaHeaderThemeSample = {color, previous, since: now};
+                    return false;
+                }
+                const moving = header.getAnimations().some(a =>
+                    a.playState === 'running' && a.transitionProperty);
+                return !moving && color !== previous && now - state.since >= 500
+                    ? color : false;
+            }""", arg=previous, timeout=self.TIMEOUT,
         )
+        try:
+            return handle.json_value()
+        finally:
+            handle.dispose()
+            self.page.evaluate("delete window.__qaHeaderThemeSample")
 
     def toggle_theme(self):
-
         before = self.get_theme()
-
         self.theme_button.click()
-
-        self.page.wait_for_function(
-            """previous => {
-                const header = document.querySelector(
-                    'nav.navbar'
-                );
-
-                return header &&
-                    getComputedStyle(header)
-                        .backgroundColor !== previous;
-            }""",
-            arg=before,
-            timeout=self.TIMEOUT,
-        )
-
+        self.get_theme(previous=before)
         print("Theme changed successfully.")
 
     def restore_theme(self, original_theme):
-
         if self.get_theme() != original_theme:
-
             self.toggle_theme()
-
-        assert self.get_theme() == original_theme, (
-            "Original theme was not restored."
-        )
+        if self.get_theme() != original_theme:
+            raise ThemeRestorationIssue("Original stable theme was not restored.")
 
     # ==============================================
     # LOGOUT METHODS

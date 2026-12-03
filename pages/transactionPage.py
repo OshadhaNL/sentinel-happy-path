@@ -818,7 +818,26 @@ class TransactionPage:
         expect(control).to_have_value(str(value))
 
     def field_value(self, field_id):
+        if field_id == "property":
+            return self.selected_option(field_id)
         return self.input_for(field_id).input_value()
+
+    def expect_selected_property(self, address):
+        expect(self.dropdown_for("property").locator(
+            ".ant-select-selection-item"
+        )).to_have_text(address, timeout=20000)
+
+    def open_existing_property(self, address):
+        self.open_add_modal()
+        self.dropdown_for("property").click()
+        self.input_for("property").fill(address)
+        option = self.visible_options().filter(has_text=re.compile(
+            r"^\s*" + re.escape(address) + r"\s*$"
+        ))
+        expect(option).to_have_count(1, timeout=20000)
+        option.click()
+        expect(self.edit_modal).to_be_visible(timeout=20000)
+        self.expect_selected_property(address)
 
     def field_label(self, field_id):
         return self.field(field_id).locator(
@@ -931,7 +950,7 @@ class TransactionPage:
         if selected.count():
             return (selected.first.get_attribute("title") or selected.first.inner_text()).strip()
         if field_id == "property":
-            return self.input_for(field_id).input_value().strip()
+            return ""
         return dropdown.locator(".ant-select-selector").inner_text().strip()
 
     def fill_transaction_details(
@@ -1283,6 +1302,12 @@ class TransactionPage:
         assert seller.casefold() != buyer.casefold(), 'Seller and Buyer must be distinct clients'
         self.verify_party_details_for_test('seller', seller)
         self.verify_party_details_for_test('buyer', buyer)
+        expect(self.add_modal).to_be_visible()
+        expect(self.edit_modal).to_have_count(0)
+        self.expect_selected_property(address)
+        for field, value in (('propertyValue', sale_value), ('amount', deposit)):
+            expect(self.input_for(field)).to_have_value(str(value))
+        expect(self.add_modal.get_by_role('button', name='Add Transaction', exact=True)).to_be_enabled()
         self.submit_modal()
         record = self.find_by_address(address)
         assert record['id'], 'Created transaction missing ID'
@@ -1294,9 +1319,12 @@ class TransactionPage:
         self.dropdown_for("property").click()
         self.input_for("property").fill(address)
         option = self.visible_options().filter(has_text=re.compile(r'^\s*Add ["“]' + re.escape(address) + r'["”]\s*$'))
+        expect(option).to_have_count(1, timeout=20000)
         expect(option).to_be_visible(timeout=20000)
         option.click()
-        expect(self.dropdown_for("property").locator(".ant-select-selection-item")).to_have_text(address)
+        self.expect_selected_property(address)
+        expect(self.add_modal).to_be_visible(timeout=20000)
+        expect(self.edit_modal).to_have_count(0)
 
     def assert_rejected(self, message):
         modal = self.active_modal

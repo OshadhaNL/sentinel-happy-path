@@ -249,9 +249,7 @@ class TestTransactionFunctions:
 
         self.transaction.open_edit(transaction_id)
 
-        expect(
-            self.transaction.input_for("property")
-        ).to_have_value(address)
+        self.transaction.expect_selected_property(address)
 
         self.transaction.cancel_modal()
 
@@ -260,10 +258,7 @@ class TestTransactionFunctions:
 
         self.transaction.open_edit(transaction_id)
 
-        assert (
-            self.transaction.field_value("property")
-            == address
-        )
+        self.transaction.expect_selected_property(address)
 
         self.transaction.cancel_modal()
 
@@ -331,25 +326,15 @@ class TestTransactionFunctions:
     # ==========================================
 
     def test_edit_property_address_is_saved(self):
+        # Legacy test ID retained: existing addresses are selected, not renamed.
         transaction_id, original = self.create_transaction()
-
-        updated_address = original + " Updated"
-
-        self.transaction.open_edit(transaction_id)
-
-        self.transaction.fill_field(
-            "property",
-            updated_address,
-        )
-
-        self.transaction.submit_modal()
-
+        self.transaction.open_existing_property(original)
+        expect(self.transaction.edit_modal.get_by_role(
+            "button", name="Save Changes", exact=True
+        )).to_be_visible()
+        self.transaction.cancel_modal()
         record = self.saved_transaction_record(transaction_id)
-
-        assert record["property"] == updated_address, (
-            f"Expected {updated_address!r}, "
-            f"got {record['property']!r}"
-        )
+        assert record["property"] == original
 
     def test_edit_property_type_is_saved(self):
         transaction_id, _ = self.create_transaction()

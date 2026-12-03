@@ -8,6 +8,7 @@ from urllib.parse import urlsplit
 from playwright.sync_api import expect
 
 from pages.loginPage import LoginPage
+from pages.homePage import HomePage
 from pages.screening.screeningPage import ScreeningPage
 
 
@@ -91,22 +92,7 @@ class TestScreeningSecurity:
 
         screening.open(base_url)
 
-        page.locator(
-            'button[title="Logout"]'
-        ).click()
-
-        dialog = page.get_by_role(
-            "dialog",
-            name="Confirm Logout",
-        )
-
-        expect(dialog).to_be_visible()
-
-        dialog.get_by_role(
-            "button",
-            name="Yes, Logout",
-            exact=True,
-        ).click()
+        HomePage(page).logout()
 
         assert_access_denied(page)
 
@@ -143,18 +129,7 @@ class TestScreeningSecurity:
 
         ScreeningPage(page).open(base_url)
 
-        page.locator(
-            'button[title="Logout"]'
-        ).click()
-
-        page.get_by_role(
-            "dialog",
-            name="Confirm Logout",
-        ).get_by_role(
-            "button",
-            name="Yes, Logout",
-            exact=True,
-        ).click()
+        HomePage(page).logout()
 
         assert_access_denied(page)
 

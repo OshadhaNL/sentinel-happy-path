@@ -1625,24 +1625,18 @@ class TestTransactionPage:
         ).to_have_value("")
 
     def test_edit_cancel_discards_unsaved_changes(self):
-        self.transaction.open_edit_first()
-
-        original = self.transaction.selected_option(
-            "property"
-        )
-
-        self.transaction.fill_field(
-            "property",
-            "Unsaved Edited Address",
-        )
-
+        transaction_id = self.transaction.open_edit_first()
+        original = self.transaction.selected_option("property")
+        assert original, "Existing property selection missing"
+        original_type = self.transaction.selected_option("propertyType")
+        assert original_type, "Existing property type missing"
+        changed_type = "Commercial" if original_type != "Commercial" else "Residential"
+        self.transaction.select_option("propertyType", changed_type)
         self.transaction.cancel_modal()
-
-        self.transaction.open_edit_first()
-
-        expect(
-            self.transaction.input_for("property")
-        ).to_have_value(original)
+        self.transaction.open_edit(transaction_id)
+        self.transaction.expect_selected_property(original)
+        assert self.transaction.selected_option("propertyType") == original_type
+        self.transaction.cancel_modal()
 
 
 
@@ -1802,7 +1796,7 @@ class TestTransactionConfirmedRules:
             v.search(address)
             expect(v.table.locator(".ant-empty")).to_be_visible(timeout=20000)
 
-    @pytest.mark.parametrize("sale,deposit", [("0","0"),("100.55","10.25"),("",""),("0.01","0.01"),("100","100"),("100","")])
+    @pytest.mark.parametrize("sale,deposit", [("100.55","10.25"),("",""),("0.01","0.01"),("100","100"),("100","")])
     def test_positive_financial_boundaries(self, transaction_functional, transaction_write_gate, sale, deposit):
         v = transaction_functional
         created = v.create_disposable_transaction(_qa_address(), sale_value=sale, deposit=deposit)
@@ -1811,6 +1805,43 @@ class TestTransactionConfirmedRules:
         for field, expected in (("propertyValue", sale), ("amount", deposit)):
             actual = v.field_value(field)
             assert Decimal(actual or "0") == Decimal(expected or "0")
+
+    def test_negative_create_transaction_with_zero_amounts(self, transaction_functional, transaction_write_gate):
+        v = transaction_functional
+        address = _qa_address()
+        v.open_add_modal()
+        v.fill_transaction_details(address=address, sale_value="0", deposit="0")
+        v.select_valid_form_date_for_test()
+        seller = v.select_first_party_for_test("seller")
+        buyer = v.select_first_party_for_test("buyer", exclude_names=(seller,))
+        assert seller.casefold() != buyer.casefold()
+        v.verify_party_details_for_test("seller", seller)
+        v.verify_party_details_for_test("buyer", buyer)
+        expect(v.add_modal).to_be_visible()
+        expect(v.edit_modal).to_have_count(0)
+        v.expect_selected_property(address)
+        expect(v.input_for("propertyValue")).to_have_value("0")
+        expect(v.input_for("amount")).to_have_value("0")
+        expect(v.add_modal.get_by_role("button", name="Add Transaction", exact=True)).to_be_enabled()
+        v.assert_rejected("Amount must be a positive number")
+        v.cancel_modal()
+        v.page.reload(wait_until="domcontentloaded")
+        v.search(address)
+        expect(v.table.locator(".ant-empty")).to_be_visible(timeout=20000)
+
+    def test_negative_edit_positive_amounts_to_zero(self, transaction_functional, transaction_write_gate):
+        v = transaction_functional
+        created = v.create_disposable_transaction(_qa_address(), sale_value="100", deposit="50")
+        v.open_edit(created["id"])
+        v.fill_field("propertyValue", "0")
+        v.fill_field("amount", "0")
+        v.assert_rejected("Amount must be a positive number")
+        v.cancel_modal()
+        v.page.reload(wait_until="domcontentloaded")
+        v.open_edit(created["id"])
+        assert Decimal(v.field_value("propertyValue")) == Decimal("100")
+        assert Decimal(v.field_value("amount")) == Decimal("50")
+        v.cancel_modal()
 
     def test_positive_existing_property_opens_edit(self, transaction_functional):
         v = transaction_functional

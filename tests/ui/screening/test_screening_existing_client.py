@@ -45,15 +45,35 @@ def screening(page, base_url):
     return obj
 
 
-def get_client_name(screening, client_type):
+# Read-only QA fixtures. Optional environment overrides remain supported.
+DEFAULT_SCREENING_CLIENTS = {
+    "individual": "Automation8512378d92584857 Tester",
+    "organization": "Test Narasimman",  # Existing screened QA entity.
+}
+
+
+def get_client_name(screening, client_type, *, screened=False):
+    if screened:
+        key = f"TEST_SCREENING_{client_type.upper()}_CLIENT_NAME"
+        name = os.getenv(key) or DEFAULT_SCREENING_CLIENTS[client_type]
+        if name:
+            screening.search_clients(name)
+            return name
+        names = screening.available_names(client_type)
+        for candidate in names:
+            screening.select_existing_client(client_type, candidate)
+            # Wait for either a screened party or the explicit empty state.
+            cards = screening.screened_matches_cards
+            empty = screening.page.get_by_text(re.compile(r"^No data was found to render\.?$"))
+            ready = screening.connected_cards.first.or_(empty).filter(visible=True).first
+            expect(ready).to_be_visible(timeout=30000)
+            if cards.count():
+                return candidate
+        pytest.fail(f"No {client_type} with existing screening matches found in the loaded Group list. Configure DEFAULT_SCREENING_CLIENTS once with a suitable QA client.")
 
     names = screening.available_names(client_type)
-
     if not names:
-        pytest.skip(
-            f"No existing {client_type} clients available"
-        )
-
+        pytest.skip(f"No existing {client_type} clients available")
     return names[0]
 
 
@@ -82,14 +102,14 @@ class TestExistingClientScreening:
         client_type,
     ):
 
-        name = get_client_name(screening, client_type)
+        name = get_client_name(screening, client_type, screened=True)
 
         results = screening.open_existing_client(
             client_type,
             name,
         )
 
-        results.assert_loaded(name)
+        results.assert_loaded(results.connected_party_name)
 
         expect(results.results_table).to_be_visible()
 
@@ -100,7 +120,7 @@ class TestExistingClientScreening:
         client_type,
     ):
 
-        name = get_client_name(screening, client_type)
+        name = get_client_name(screening, client_type, screened=True)
 
         results = screening.open_existing_client(
             client_type,
@@ -116,7 +136,7 @@ class TestExistingClientScreening:
         client_type,
     ):
 
-        name = get_client_name(screening, client_type)
+        name = get_client_name(screening, client_type, screened=True)
 
         results = screening.open_existing_client(
             client_type,
@@ -138,7 +158,7 @@ class TestExistingClientScreening:
         client_type,
     ):
 
-        name = get_client_name(screening, client_type)
+        name = get_client_name(screening, client_type, screened=True)
 
         results = screening.open_existing_client(
             client_type,
@@ -158,7 +178,7 @@ class TestExistingClientScreening:
         client_type,
     ):
 
-        name = get_client_name(screening, client_type)
+        name = get_client_name(screening, client_type, screened=True)
 
         results = screening.open_existing_client(
             client_type,
@@ -180,13 +200,11 @@ class TestExistingClientScreening:
                 assert profile_name
                 assert profile_id
 
-                results.back_to_matches(name)
+                results.back_to_matches(results.connected_party_name)
 
                 return
 
-        pytest.skip(
-            f"No matches available for {name}"
-        )
+        pytest.fail(f"Configured screened client has no matches: {name}")
 
     @pytest.mark.parametrize("client_type", CLIENT_TYPES)
     def test_positive_existing_client_back_navigation(
@@ -195,7 +213,7 @@ class TestExistingClientScreening:
         client_type,
     ):
 
-        name = get_client_name(screening, client_type)
+        name = get_client_name(screening, client_type, screened=True)
 
         screening.open_existing_client(
             client_type,
@@ -239,27 +257,10 @@ class TestExistingClientScreening:
 
         first_name, second_name = pairs[0]
 
-        screening.open_existing_client(
-            first_type,
-            first_name,
-        )
-
-        screening.return_to_group()
-
-        results = screening.open_existing_client(
-            second_type,
-            second_name,
-        )
-
-        results.assert_loaded(second_name)
-
-        expect(results.summary).to_have_text(
-            re.compile(
-                rf"^\s*Showing\s+[\d,]+\s+matches"
-                rf"\s+for\s+{re.escape(second_name)}\s*$",
-                re.I,
-            )
-        )
+        first_ref = screening.select_existing_client(first_type, first_name)
+        second_ref = screening.select_existing_client(second_type, second_name)
+        assert first_ref != second_ref
+        screening.assert_client(second_name)
 
     def test_negative_nonexistent_group_client(
         self,
