@@ -1,3 +1,4 @@
+from config.tenant_loader import tenant_text, tenant_data
 from pathlib import Path
 from uuid import uuid4
 
@@ -6,12 +7,12 @@ PROJECT_ROOT = Path(__file__).resolve().parents[3]
 
 TEST_DATA = PROJECT_ROOT / "test_data"
 
-QA_ORIGIN = "https://sentinel-austrac-qa.northlark.com"
+QA_ORIGIN = tenant_text("https://sentinel-austrac-qa.northlark.com")
 
-ALLOW_INVITATION_WRITES = True
+ALLOW_INVITATION_WRITES = tenant_data("HEADER_ALLOW_INVITATION_WRITES", "1") == "1"
 
 # Enable only when an approved test camera setup is available.
-ALLOW_CAMERA_TESTS = True
+ALLOW_CAMERA_TESTS = tenant_data("HEADER_ALLOW_CAMERA", "1") == "1"
 
 INDIVIDUAL_FRONT = TEST_DATA / "doc-front.jpg"
 INDIVIDUAL_BACK = TEST_DATA / "doc-back.jpg"

@@ -495,8 +495,21 @@ class FormsCommonPage(FormsPage):
         )
 
     def assert_government_logo(self):
-        expect(self.government_logo).to_be_visible()
+        expect(self.government_logo).to_be_visible(
+            timeout=15000
+        )
+
+        self.government_logo.evaluate(
+            """async img => {
+                await img.decode();
+            }""",
+            timeout=15000
+        )
 
         assert self.government_logo.evaluate(
-            "img => img.complete && img.naturalWidth > 0"
-        )
+            """img => (
+                img instanceof HTMLImageElement &&
+                img.complete &&
+                img.naturalWidth > 0
+            )"""
+        ), "Government logo image failed to load correctly."

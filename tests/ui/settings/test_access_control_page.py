@@ -1,9 +1,11 @@
+from config.tenant_loader import tenant_text, tenant_data
 import re
 from datetime import datetime
 
 import pytest
 
 from playwright.sync_api import expect
+from pages.homePage import HomePage
 
 from pages.settings.accessControlPage import (
     AccessControlPage,
@@ -2250,42 +2252,84 @@ class TestDeleteInvitationNegative:
         invites,
     ):
 
-        row_key = invites.rows.first.get_attribute(
-            "data-row-key"
-        )
-
-        invites.open_delete_invitation()
-
+        invites.require_rows()
+        row = invites.rows.first
+        cells = row.locator("td").all_inner_texts()
+        assert len(cells) >= 6, "Invitation identity columns missing"
+        identity = [value.strip() for value in cells[:6]]
+        assert identity[0] and identity[2], "Invitation name/email missing"
+        matching = invites.rows
+        for value in identity[:3]:
+            matching = matching.filter(has=invites.page.get_by_role("cell", name=value, exact=True))
+        expect(matching).to_have_count(1)
+        invites.open_delete_invitation(target_row=matching)
         invites.cancel_delete_invitation()
+        invites.wait_for_table()
+        expect(matching).to_have_count(1, timeout=15000)
+        expect(matching).to_be_visible()
+        assert [v.strip() for v in matching.locator("td").all_inner_texts()[:6]] == identity
 
-        expect(
-            invites.rows.filter(
-                has_not_text="__unused__"
-            ).and_(
-                invites.page.locator(
-                    f'tr[data-row-key="{row_key}"]'
-                )
-            )
-        ).to_be_visible()
 
     def test_negative_closed_invitation_delete_preserves_record(
-        self,
-        invites,
+            self,
+            invites,
     ):
+        invites.require_rows()
 
-        row_key = invites.rows.first.get_attribute(
-            "data-row-key"
+        row = invites.rows.first
+
+        values = invites.get_row_values(row)
+
+        client_name = values[0]
+        client_email = values[2]
+
+        target_row = invites.rows.filter(
+            has=invites.page.get_by_role(
+                "cell",
+                name=client_email,
+                exact=True,
+            )
+        ).filter(
+            has=invites.page.get_by_role(
+                "cell",
+                name=client_name,
+                exact=True,
+            )
         )
 
-        invites.open_delete_invitation()
+        expect(target_row).to_have_count(1)
+
+        print(f"\nTarget invitation: {client_name}")
+        print(f"Target email: {client_email}")
+
+        print("\nRecords before closing:")
+        print(invites.get_column_values(2))
+
+        invites.open_delete_invitation(
+            target_row=target_row
+        )
 
         invites.close_delete_invitation()
 
-        expect(
-            invites.main.locator(
-                f'tr[data-row-key="{row_key}"]'
+        print("\nRecords after closing:")
+        print(invites.get_column_values(2))
+
+        print(f"\nCurrent URL: {invites.page.url}")
+
+        if invites.active_page.is_visible():
+            print(
+                f"Current page: "
+                f"{invites.current_page_number()}"
             )
-        ).to_be_visible()
+
+        expect(target_row).to_have_count(
+            1,
+            timeout=15000,
+        )
+
+        expect(target_row).to_be_visible()
+
+        print(f"Invitation preserved: {client_name}")
 
 
 # ==============================================
@@ -2444,7 +2488,7 @@ class TestAccessControlSecurity:
 
             expect(page).to_have_url(
                 re.compile(
-                    r".*/nolimit/login/?(?:[?#].*)?$"
+                    tenant_text(r".*/nolimit/login/?(?:[?#].*)?$")
                 ),
                 timeout=30000,
             )
@@ -2475,44 +2519,16 @@ class TestAccessControlSecurity:
     ):
 
         login_url = re.compile(
-            r".*/nolimit/login/?(?:[?#].*)?$"
+            tenant_text(r".*/nolimit/login/?(?:[?#].*)?$")
         )
 
-        expect(
-            access.logout_button
-        ).to_be_visible()
-
-        access.logout_button.click()
-
-        confirm_logout = access.page.get_by_role(
-            "button",
-            name="Yes, Logout",
-            exact=True,
-        )
-
-        expect(confirm_logout).to_be_visible()
-
-        confirm_logout.click()
-
-        # Confirm logout has completed.
-        expect(access.page).to_have_url(
-            login_url,
-            timeout=30000,
-        )
-
-        expect(
-            access.login_heading
-        ).to_be_visible()
-
-        expect(
-            access.logout_button
-        ).to_be_hidden()
-
-        expect(
-            confirm_logout
-        ).to_be_hidden()
-
-        print("Logout completed successfully.")
+        home = HomePage(access.page)
+        expect(access.logout_button).to_be_visible()
+        home.logout()
+        expect(access.page).to_have_url(login_url, timeout=30000)
+        expect(access.login_heading).to_be_visible()
+        expect(access.logout_button).to_be_hidden()
+        expect(home.confirm_logout_button).to_be_hidden()
 
         # Attempt to access the protected page.
         access.page.goto(
@@ -2533,4 +2549,5 @@ class TestAccessControlSecurity:
             access.login_heading
         ).to_be_visible()
 
+        expect(home.navbar).to_be_hidden()
         print("Unauthorized access blocked successfully.")

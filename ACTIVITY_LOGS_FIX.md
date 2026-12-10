@@ -1,0 +1,1 @@
+Extract into project root. Atomic row snapshots and stable reads; combined filter assertions remain nonempty and strict. Syntax and mocked snapshot checks passed; live browser verification pending. Shared records() now waits for two matching snapshots; this is not a guarantee against later asynchronous updates.

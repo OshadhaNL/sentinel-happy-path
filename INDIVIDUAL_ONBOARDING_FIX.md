@@ -1,0 +1,1 @@
+Local authenticated_gap_page fixture uses existing page/base_url and configured login credentials. QA host guard before login. Five existing scenarios retained; no other files overwritten. Six new pending QA clients may remain. Syntax checked; live execution not verified.

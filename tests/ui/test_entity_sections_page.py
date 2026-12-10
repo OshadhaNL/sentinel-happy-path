@@ -6,7 +6,7 @@ from urllib.parse import quote, urlsplit
 import pytest
 from playwright.sync_api import Page, expect
 
-from pages.loginPage import LoginPage
+from pages.login.loginPage import LoginPage
 from pages.entitySectionsPage import EntitySectionsPage
 
 

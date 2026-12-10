@@ -1,0 +1,1352 @@
+[
+  {
+    "id": "TC-001",
+    "path": "tests/ui/login/test_login_page.py",
+    "name": "test_password_characters_masked",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-002",
+    "path": "tests/ui/login/test_login_page.py",
+    "name": "test_negative_blank_email_blank_password",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-003",
+    "path": "tests/ui/login/test_login_page.py",
+    "name": "test_negative_valid_email_blank_password",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-004",
+    "path": "tests/ui/login/test_login_page.py",
+    "name": "test_valid_email_valid_password",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-005",
+    "path": "tests/ui/login/test_login_page.py",
+    "name": "test_negative_unregistered_email",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-006",
+    "path": "tests/ui/login/test_login_page.py",
+    "name": "test_negative_correct_email_wrong_password",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-007",
+    "path": "tests/ui/login/test_login_page.py",
+    "name": "test_negative_password_not_in_url",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-008",
+    "path": "tests/ui/login/test_login_page.py",
+    "name": "test_negative_direct_home_access_without_login",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-009",
+    "path": "tests/ui/onboarding/test_main_onboarding_page.py",
+    "name": "test_positive_entity_create_and_verify_pending_record",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-010",
+    "path": "tests/happy_path/test_hp_005_transaction.py",
+    "name": "test_hp_005_transaction_create_edit_search",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-011",
+    "path": "tests/happy_path/test_hp_006_screening.py",
+    "name": "test_hp_006_single_screening",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-012",
+    "path": "tests/happy_path/test_hp_007_user_management.py",
+    "name": "test_hp_007_add_user_and_verify_record",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-013",
+    "path": "tests/happy_path/test_hp_009_forms.py",
+    "name": "test_hp_009_form_draft_reopen",
+    "param": "chromium-Form 6"
+  },
+  {
+    "id": "TC-014",
+    "path": "tests/happy_path/test_hp_009_forms.py",
+    "name": "test_hp_009_form_draft_reopen",
+    "param": "chromium-Form 6A"
+  },
+  {
+    "id": "TC-015",
+    "path": "tests/functions/test_transaction_functions.py",
+    "name": "test_new_transaction_saves_buyer_and_seller",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-016",
+    "path": "tests/functions/test_transaction_functions.py",
+    "name": "test_edit_property_type_is_saved",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-017",
+    "path": "tests/functions/test_transaction_functions.py",
+    "name": "test_edit_payment_method_is_saved",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-018",
+    "path": "tests/functions/test_transaction_functions.py",
+    "name": "test_edit_currency_is_saved",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-019",
+    "path": "tests/functions/test_transaction_functions.py",
+    "name": "test_edit_contract_sale_value_is_saved",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-020",
+    "path": "tests/functions/test_transaction_functions.py",
+    "name": "test_edit_deposit_amount_is_saved",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-021",
+    "path": "tests/functions/test_transaction_functions.py",
+    "name": "test_edit_transaction_date_is_saved",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-022",
+    "path": "tests/functions/test_transaction_functions.py",
+    "name": "test_cancel_edit_does_not_save",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-023",
+    "path": "tests/functions/test_transaction_functions.py",
+    "name": "test_cancel_add_does_not_create_record",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-024",
+    "path": "tests/functions/test_transaction_functions.py",
+    "name": "test_document_is_saved_with_transaction",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-025",
+    "path": "tests/happy_path/test_hp_008_invitation_config.py",
+    "name": "test_hp_008_invitation_reminders_and_expiry",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-026",
+    "path": "tests/ui/dashboard/test_dashboard_page.py",
+    "name": "test_dashboard_refresh_keeps_heading_and_cards",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-027",
+    "path": "tests/ui/dashboard/test_dashboard_page.py",
+    "name": "test_dashboard_refresh_keeps_charts",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-028",
+    "path": "tests/ui/dashboard/test_dashboard_page.py",
+    "name": "test_negative_documents_client_links_match_ids",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-029",
+    "path": "tests/ui/dashboard/test_dashboard_page.py",
+    "name": "test_negative_documents_have_valid_uploaded_and_expiry_dates",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-030",
+    "path": "tests/ui/dashboard/test_dashboard_page.py",
+    "name": "test_document_client_type_links_are_valid",
+    "param": "chromium-individual"
+  },
+  {
+    "id": "TC-031",
+    "path": "tests/ui/dashboard/test_dashboard_page.py",
+    "name": "test_dashboard_sidebar_home_and_return",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-032",
+    "path": "tests/ui/forms/test_forms_functional_page.py",
+    "name": "test_positive_download_valid_pdf",
+    "param": "Form 6-chromium"
+  },
+  {
+    "id": "TC-033",
+    "path": "tests/ui/forms/test_forms_functional_page.py",
+    "name": "test_positive_download_valid_pdf",
+    "param": "Form 6A-chromium"
+  },
+  {
+    "id": "TC-034",
+    "path": "tests/ui/forms/test_forms_functional_page.py",
+    "name": "test_positive_pdf_contains_client_name",
+    "param": "Form 6-chromium"
+  },
+  {
+    "id": "TC-035",
+    "path": "tests/ui/forms/test_forms_functional_page.py",
+    "name": "test_positive_pdf_contains_client_name",
+    "param": "Form 6A-chromium"
+  },
+  {
+    "id": "TC-036",
+    "path": "tests/ui/forms/test_forms_functional_page.py",
+    "name": "test_positive_pdf_contains_property_address",
+    "param": "Form 6-chromium"
+  },
+  {
+    "id": "TC-037",
+    "path": "tests/ui/forms/test_forms_functional_page.py",
+    "name": "test_positive_pdf_contains_property_address",
+    "param": "Form 6A-chromium"
+  },
+  {
+    "id": "TC-038",
+    "path": "tests/ui/forms/test_forms_functional_page.py",
+    "name": "test_positive_pdf_contains_licensee_name",
+    "param": "Form 6-chromium"
+  },
+  {
+    "id": "TC-039",
+    "path": "tests/ui/forms/test_forms_functional_page.py",
+    "name": "test_positive_pdf_contains_licensee_name",
+    "param": "Form 6A-chromium"
+  },
+  {
+    "id": "TC-040",
+    "path": "tests/ui/forms/test_forms_functional_page.py",
+    "name": "test_positive_pdf_contains_commission",
+    "param": "Form 6-chromium"
+  },
+  {
+    "id": "TC-041",
+    "path": "tests/ui/forms/test_forms_functional_page.py",
+    "name": "test_positive_pdf_contains_commission",
+    "param": "Form 6A-chromium"
+  },
+  {
+    "id": "TC-042",
+    "path": "tests/ui/forms/test_forms_functional_page.py",
+    "name": "test_positive_pdf_contains_latest_values",
+    "param": "Form 6-chromium"
+  },
+  {
+    "id": "TC-043",
+    "path": "tests/ui/forms/test_forms_functional_page.py",
+    "name": "test_positive_pdf_contains_latest_values",
+    "param": "Form 6A-chromium"
+  },
+  {
+    "id": "TC-044",
+    "path": "tests/ui/forms/test_forms_functional_page.py",
+    "name": "test_negative_download_pdf_clears_form_data",
+    "param": "Form 6-chromium"
+  },
+  {
+    "id": "TC-045",
+    "path": "tests/ui/forms/test_forms_functional_page.py",
+    "name": "test_negative_download_pdf_clears_form_data",
+    "param": "Form 6A-chromium"
+  },
+  {
+    "id": "TC-046",
+    "path": "tests/ui/forms/test_forms_functional_page.py",
+    "name": "test_negative_unapproved_signature_recipient",
+    "param": "Form 6-chromium"
+  },
+  {
+    "id": "TC-047",
+    "path": "tests/ui/forms/test_forms_functional_page.py",
+    "name": "test_negative_unapproved_signature_recipient",
+    "param": "Form 6A-chromium"
+  },
+  {
+    "id": "TC-048",
+    "path": "tests/ui/forms/test_forms_functional_page.py",
+    "name": "test_negative_missing_approved_signature_recipients",
+    "param": "Form 6-chromium"
+  },
+  {
+    "id": "TC-049",
+    "path": "tests/ui/forms/test_forms_functional_page.py",
+    "name": "test_negative_missing_approved_signature_recipients",
+    "param": "Form 6A-chromium"
+  },
+  {
+    "id": "TC-050",
+    "path": "tests/ui/forms/test_forms_signature_page.py",
+    "name": "test_positive_save_drawn_signature",
+    "param": "Form 6-chromium"
+  },
+  {
+    "id": "TC-051",
+    "path": "tests/ui/forms/test_forms_signature_page.py",
+    "name": "test_positive_save_drawn_signature",
+    "param": "Form 6A-chromium"
+  },
+  {
+    "id": "TC-052",
+    "path": "tests/ui/forms/test_forms_signature_page.py",
+    "name": "test_negative_cancel_unsaved_signature",
+    "param": "Form 6-chromium"
+  },
+  {
+    "id": "TC-053",
+    "path": "tests/ui/forms/test_forms_signature_page.py",
+    "name": "test_negative_cancel_unsaved_signature",
+    "param": "Form 6A-chromium"
+  },
+  {
+    "id": "TC-054",
+    "path": "tests/ui/header/test_header_page.py",
+    "name": "test_negative_invite_empty_form_submission",
+    "param": "chromium-Individual"
+  },
+  {
+    "id": "TC-055",
+    "path": "tests/ui/header/test_header_page.py",
+    "name": "test_negative_invite_empty_form_submission",
+    "param": "chromium-Entity"
+  },
+  {
+    "id": "TC-056",
+    "path": "tests/ui/header/test_header_page.py",
+    "name": "test_negative_individual_cancel_discards_draft",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-057",
+    "path": "tests/ui/header/test_header_page.py",
+    "name": "test_negative_entity_cancel_discards_draft",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-058",
+    "path": "tests/ui/header/test_header_page.py",
+    "name": "test_positive_notification_switch_to_read",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-059",
+    "path": "tests/ui/header/test_header_page.py",
+    "name": "test_positive_notification_switch_to_unread",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-060",
+    "path": "tests/ui/header/test_header_page.py",
+    "name": "test_positive_theme_switch_back",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-061",
+    "path": "tests/ui/header/test_invitation_e2e.py",
+    "name": "test_positive_invitation_email_and_temporary_login",
+    "param": "chromium-Individual"
+  },
+  {
+    "id": "TC-062",
+    "path": "tests/ui/header/test_invitation_e2e.py",
+    "name": "test_positive_invitation_email_and_temporary_login",
+    "param": "chromium-Entity"
+  },
+  {
+    "id": "TC-063",
+    "path": "tests/ui/header/test_invitation_e2e.py",
+    "name": "test_positive_entity_consent_letter_cabinet",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-064",
+    "path": "tests/ui/header/test_invite_client_page.py",
+    "name": "test_negative_invalid_email",
+    "param": "chromium-plainaddress-Individual"
+  },
+  {
+    "id": "TC-065",
+    "path": "tests/ui/header/test_invite_client_page.py",
+    "name": "test_negative_invalid_email",
+    "param": "chromium-plainaddress-Entity"
+  },
+  {
+    "id": "TC-066",
+    "path": "tests/ui/header/test_invite_client_page.py",
+    "name": "test_negative_invalid_email",
+    "param": "chromium-automation@-Individual"
+  },
+  {
+    "id": "TC-067",
+    "path": "tests/ui/header/test_invite_client_page.py",
+    "name": "test_negative_invalid_email",
+    "param": "chromium-automation@-Entity"
+  },
+  {
+    "id": "TC-068",
+    "path": "tests/ui/header/test_invite_client_page.py",
+    "name": "test_negative_invalid_email",
+    "param": "chromium-@example.test-Individual"
+  },
+  {
+    "id": "TC-069",
+    "path": "tests/ui/header/test_invite_client_page.py",
+    "name": "test_negative_invalid_email",
+    "param": "chromium-@example.test-Entity"
+  },
+  {
+    "id": "TC-070",
+    "path": "tests/ui/header/test_invite_client_page.py",
+    "name": "test_negative_invalid_email",
+    "param": "chromium-automation@@example.test-Individual"
+  },
+  {
+    "id": "TC-071",
+    "path": "tests/ui/header/test_invite_client_page.py",
+    "name": "test_negative_invalid_email",
+    "param": "chromium-automation@@example.test-Entity"
+  },
+  {
+    "id": "TC-072",
+    "path": "tests/ui/header/test_invite_client_page.py",
+    "name": "test_negative_invalid_email",
+    "param": "chromium-automation user@example.test-Individual"
+  },
+  {
+    "id": "TC-073",
+    "path": "tests/ui/header/test_invite_client_page.py",
+    "name": "test_negative_invalid_email",
+    "param": "chromium-automation user@example.test-Entity"
+  },
+  {
+    "id": "TC-074",
+    "path": "tests/ui/header/test_invite_client_page.py",
+    "name": "test_negative_invalid_email",
+    "param": "chromium-automation@example..test-Individual"
+  },
+  {
+    "id": "TC-075",
+    "path": "tests/ui/header/test_invite_client_page.py",
+    "name": "test_negative_invalid_email",
+    "param": "chromium-automation@example..test-Entity"
+  },
+  {
+    "id": "TC-076",
+    "path": "tests/ui/header/test_invite_client_page.py",
+    "name": "test_negative_duplicate_invitation",
+    "param": "chromium-Individual"
+  },
+  {
+    "id": "TC-077",
+    "path": "tests/ui/header/test_invite_client_page.py",
+    "name": "test_negative_duplicate_invitation",
+    "param": "chromium-Entity"
+  },
+  {
+    "id": "TC-078",
+    "path": "tests/ui/home/test_home_page.py",
+    "name": "test_welcome_heading",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-079",
+    "path": "tests/ui/home/test_home_page.py",
+    "name": "test_negative_logout_prevents_home_access",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-080",
+    "path": "tests/ui/home/test_home_page.py",
+    "name": "test_negative_browser_back_after_logout_does_not_show_home",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-081",
+    "path": "tests/ui/home/test_home_page.py",
+    "name": "test_negative_protected_routes_require_login",
+    "param": "chromium-home"
+  },
+  {
+    "id": "TC-082",
+    "path": "tests/ui/home/test_home_page.py",
+    "name": "test_negative_protected_routes_require_login",
+    "param": "chromium-dashboard"
+  },
+  {
+    "id": "TC-083",
+    "path": "tests/ui/onboarding/test_main_onboarding_page.py",
+    "name": "test_negative_individual_proceed_without_role",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-084",
+    "path": "tests/ui/onboarding/test_main_onboarding_page.py",
+    "name": "test_negative_unsubmitted_client_not_in_pending",
+    "param": "individual-chromium"
+  },
+  {
+    "id": "TC-085",
+    "path": "tests/ui/onboarding/test_main_onboarding_page.py",
+    "name": "test_negative_unsubmitted_client_not_in_pending",
+    "param": "entity-chromium"
+  },
+  {
+    "id": "TC-086",
+    "path": "tests/ui/onboarding/test_pending_onboarding_page.py",
+    "name": "test_positive_search_by_reference_id",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-087",
+    "path": "tests/ui/onboarding/test_pending_onboarding_page.py",
+    "name": "test_positive_analyst_filter_records",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-088",
+    "path": "tests/ui/onboarding/test_pending_onboarding_page.py",
+    "name": "test_positive_combined_search_and_analyst_filter",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-089",
+    "path": "tests/ui/onboarding/test_pending_onboarding_page.py",
+    "name": "test_negative_duplicate_records_across_pages",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-090",
+    "path": "tests/ui/onboarding/test_pending_onboarding_page.py",
+    "name": "test_positive_reference_id_navigation",
+    "param": "chromium-individual"
+  },
+  {
+    "id": "TC-091",
+    "path": "tests/ui/onboarding/test_pending_onboarding_page.py",
+    "name": "test_positive_reference_id_navigation",
+    "param": "chromium-entity"
+  },
+  {
+    "id": "TC-092",
+    "path": "tests/ui/profiles/individual/test_individual_activities_page.py",
+    "name": "test_negative_empty_search_does_not_restore_add_transaction",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-093",
+    "path": "tests/ui/profiles/individual/test_individual_activities_page.py",
+    "name": "test_positive_search_matches_existing_transaction_id_case_exact",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-094",
+    "path": "tests/ui/profiles/individual/test_individual_activities_page.py",
+    "name": "test_positive_export_xlsx_can_be_opened",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-095",
+    "path": "tests/ui/profiles/individual/test_individual_kyc_page.py",
+    "name": "test_negative_kyc_functional_unsaved_changes_not_persisted",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-096",
+    "path": "tests/ui/profiles/individual/test_individual_kyc_page.py",
+    "name": "test_positive_kyc_functional_save_and_restore",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-097",
+    "path": "tests/ui/profiles/individual/test_individual_kyc_page.py",
+    "name": "test_positive_kyc_final_wealth_save_restore",
+    "param": "chromium-multiple"
+  },
+  {
+    "id": "TC-098",
+    "path": "tests/ui/profiles/individual/test_individual_kyc_page.py",
+    "name": "test_positive_kyc_final_address_save_restore",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-099",
+    "path": "tests/ui/profiles/individual/test_individual_kyc_page.py",
+    "name": "test_positive_kyc_final_nationality_country_save_restore",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-100",
+    "path": "tests/ui/profiles/individual/test_individual_risk_assessment_page.py",
+    "name": "test_current_saved_selections_match_score_and_classification",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-101",
+    "path": "tests/ui/profiles/individual/test_individual_risk_assessment_page.py",
+    "name": "test_total_score_is_sum_of_five_selected_factors",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-102",
+    "path": "tests/ui/profiles/individual/test_individual_risk_assessment_page.py",
+    "name": "test_approval_record_fields_present",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-103",
+    "path": "tests/ui/profiles/individual/test_individual_risk_assessment_page.py",
+    "name": "test_approval_signature_image_visible",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-104",
+    "path": "tests/ui/profiles/individual/test_individual_risk_assessment_page.py",
+    "name": "test_negative_unsaved_changes_not_persisted_after_reload",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-105",
+    "path": "tests/ui/profiles/individual/test_individual_risk_assessment_page.py",
+    "name": "test_save_risk_scenario_and_verify_after_reload",
+    "param": "chromium-minimum-low-5"
+  },
+  {
+    "id": "TC-106",
+    "path": "tests/ui/profiles/individual/test_individual_risk_assessment_page.py",
+    "name": "test_save_risk_scenario_and_verify_after_reload",
+    "param": "chromium-medium-7"
+  },
+  {
+    "id": "TC-107",
+    "path": "tests/ui/profiles/individual/test_individual_risk_assessment_page.py",
+    "name": "test_save_risk_scenario_and_verify_after_reload",
+    "param": "chromium-medium-9"
+  },
+  {
+    "id": "TC-108",
+    "path": "tests/ui/profiles/individual/test_individual_risk_assessment_page.py",
+    "name": "test_save_risk_scenario_and_verify_after_reload",
+    "param": "chromium-medium-15"
+  },
+  {
+    "id": "TC-109",
+    "path": "tests/ui/profiles/individual/test_individual_risk_assessment_page.py",
+    "name": "test_save_risk_scenario_and_verify_after_reload",
+    "param": "chromium-high-17"
+  },
+  {
+    "id": "TC-110",
+    "path": "tests/ui/profiles/individual/test_individual_risk_assessment_page.py",
+    "name": "test_save_risk_scenario_and_verify_after_reload",
+    "param": "chromium-maximum-high-19"
+  },
+  {
+    "id": "TC-111",
+    "path": "tests/ui/profiles/individual/test_individual_risk_assessment_page.py",
+    "name": "test_update_single_factor_and_verify_after_reload",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-112",
+    "path": "tests/ui/profiles/individual/test_individual_risk_assessment_page.py",
+    "name": "test_save_existing_values_does_not_change_risk",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-113",
+    "path": "tests/ui/profiles/individual/test_individual_verification_page.py",
+    "name": "test_verification_survives_reload",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-114",
+    "path": "tests/ui/profiles/individual/test_individual_verification_page.py",
+    "name": "test_switch_away_and_back",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-115",
+    "path": "tests/ui/profiles/test_profiles_page.py",
+    "name": "test_search_by_client_id",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-116",
+    "path": "tests/ui/profiles/test_profiles_page.py",
+    "name": "test_search_by_name",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-117",
+    "path": "tests/ui/profiles/test_profiles_page.py",
+    "name": "test_negative_search_no_unrelated_results",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-118",
+    "path": "tests/ui/profiles/test_profiles_page.py",
+    "name": "test_profile_link_navigates_to_correct_client",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-119",
+    "path": "tests/ui/profiles/test_profiles_page.py",
+    "name": "test_pagination_all_pages_have_unique_client_ids",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-120",
+    "path": "tests/ui/profiles/test_profiles_page.py",
+    "name": "test_excel_export_last_page",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-121",
+    "path": "tests/ui/profiles/test_profiles_page.py",
+    "name": "test_excel_export_after_client_id_search",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-122",
+    "path": "tests/ui/screening/test_screening_daily_page.py",
+    "name": "test_positive_ongoing_screening_added_to_daily",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-123",
+    "path": "tests/ui/screening/test_screening_daily_page.py",
+    "name": "test_positive_organization_screening_results",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-124",
+    "path": "tests/ui/screening/test_screening_named_categories.py",
+    "name": "test_positive_category_totals_reconcile",
+    "param": "chromium-Mahinda Rajapaksa"
+  },
+  {
+    "id": "TC-125",
+    "path": "tests/ui/screening/test_screening_named_categories.py",
+    "name": "test_positive_category_totals_reconcile",
+    "param": "chromium-Vladimir Putin"
+  },
+  {
+    "id": "TC-126",
+    "path": "tests/ui/screening/test_screening_named_categories.py",
+    "name": "test_positive_category_totals_reconcile",
+    "param": "chromium-John Smith"
+  },
+  {
+    "id": "TC-127",
+    "path": "tests/ui/screening/test_screening_named_categories.py",
+    "name": "test_positive_category_totals_reconcile",
+    "param": "chromium-Mohammed Ali"
+  },
+  {
+    "id": "TC-128",
+    "path": "tests/ui/screening/test_screening_page.py",
+    "name": "test_positive_client_search_existing_name",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-129",
+    "path": "tests/ui/screening/test_screening_page.py",
+    "name": "test_negative_client_search_nonexistent_name",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-130",
+    "path": "tests/ui/screening/test_screening_page.py",
+    "name": "test_negative_blank_name_analyze_rejected",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-131",
+    "path": "tests/ui/screening/test_screening_security.py",
+    "name": "test_negative_screening_access_after_logout",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-132",
+    "path": "tests/ui/screening/test_screening_security.py",
+    "name": "test_negative_browser_back_after_screening_logout",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-133",
+    "path": "tests/ui/settings/test_access_control_page.py",
+    "name": "test_negative_add_user_empty_form",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-134",
+    "path": "tests/ui/settings/test_access_control_page.py",
+    "name": "test_negative_cancelled_user_not_added_to_table",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-135",
+    "path": "tests/ui/settings/test_access_control_page.py",
+    "name": "test_negative_access_control_without_login",
+    "param": "chromium-/zest-property-partners/app/access-control"
+  },
+  {
+    "id": "TC-136",
+    "path": "tests/ui/settings/test_access_control_page.py",
+    "name": "test_negative_access_control_without_login",
+    "param": "chromium-/zest-property-partners/app/access-control?tab=invite"
+  },
+  {
+    "id": "TC-137",
+    "path": "tests/ui/settings/test_access_control_page.py",
+    "name": "test_negative_access_control_after_logout",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-138",
+    "path": "tests/ui/settings/test_activity_logs_page.py",
+    "name": "test_positive_activity_search_by_client_id",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-139",
+    "path": "tests/ui/settings/test_activity_logs_page.py",
+    "name": "test_positive_activity_modal_description_matches_row",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-140",
+    "path": "tests/ui/settings/test_activity_logs_page.py",
+    "name": "test_positive_activity_excel_client_id_filter",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-141",
+    "path": "tests/ui/settings/test_config_page.py",
+    "name": "test_positive_config_switch_state_and_persistence",
+    "param": "chromium-ON-Individual Onboarding Source of Funds uploader"
+  },
+  {
+    "id": "TC-142",
+    "path": "tests/ui/settings/test_config_page.py",
+    "name": "test_positive_config_switch_state_and_persistence",
+    "param": "chromium-ON-Risk Assessment approval"
+  },
+  {
+    "id": "TC-143",
+    "path": "tests/ui/settings/test_config_page.py",
+    "name": "test_positive_config_switch_state_and_persistence",
+    "param": "chromium-ON-Invite expiry email to admin"
+  },
+  {
+    "id": "TC-144",
+    "path": "tests/ui/settings/test_config_page.py",
+    "name": "test_positive_config_switch_state_and_persistence",
+    "param": "chromium-ON-Configure end-user email and default login language"
+  },
+  {
+    "id": "TC-145",
+    "path": "tests/ui/settings/test_config_page.py",
+    "name": "test_positive_config_switch_state_and_persistence",
+    "param": "chromium-ON-Allow clients to send feedback"
+  },
+  {
+    "id": "TC-146",
+    "path": "tests/ui/settings/test_config_page.py",
+    "name": "test_positive_config_switch_state_and_persistence",
+    "param": "chromium-ON-Show the Forms module"
+  },
+  {
+    "id": "TC-147",
+    "path": "tests/ui/settings/test_config_page.py",
+    "name": "test_positive_config_switch_state_and_persistence",
+    "param": "chromium-ON-Show property listing"
+  },
+  {
+    "id": "TC-148",
+    "path": "tests/ui/settings/test_config_page.py",
+    "name": "test_positive_config_switch_state_and_persistence",
+    "param": "chromium-OFF-Individual Onboarding Source of Funds uploader"
+  },
+  {
+    "id": "TC-149",
+    "path": "tests/ui/settings/test_config_page.py",
+    "name": "test_positive_config_switch_state_and_persistence",
+    "param": "chromium-OFF-Risk Assessment approval"
+  },
+  {
+    "id": "TC-150",
+    "path": "tests/ui/settings/test_config_page.py",
+    "name": "test_positive_config_switch_state_and_persistence",
+    "param": "chromium-OFF-Invite expiry email to admin"
+  },
+  {
+    "id": "TC-151",
+    "path": "tests/ui/settings/test_config_page.py",
+    "name": "test_positive_config_switch_state_and_persistence",
+    "param": "chromium-OFF-Configure end-user email and default login language"
+  },
+  {
+    "id": "TC-152",
+    "path": "tests/ui/settings/test_config_page.py",
+    "name": "test_positive_config_switch_state_and_persistence",
+    "param": "chromium-OFF-Allow clients to send feedback"
+  },
+  {
+    "id": "TC-153",
+    "path": "tests/ui/settings/test_config_page.py",
+    "name": "test_positive_config_switch_state_and_persistence",
+    "param": "chromium-OFF-Show the Forms module"
+  },
+  {
+    "id": "TC-154",
+    "path": "tests/ui/settings/test_config_page.py",
+    "name": "test_positive_config_switch_state_and_persistence",
+    "param": "chromium-OFF-Show property listing"
+  },
+  {
+    "id": "TC-155",
+    "path": "tests/ui/settings/test_config_page.py",
+    "name": "test_positive_saved_validity_persists",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-156",
+    "path": "tests/ui/settings/test_config_page.py",
+    "name": "test_positive_reminder_switch_persistence",
+    "param": "chromium-ON"
+  },
+  {
+    "id": "TC-157",
+    "path": "tests/ui/settings/test_config_page.py",
+    "name": "test_positive_reminder_switch_persistence",
+    "param": "chromium-OFF"
+  },
+  {
+    "id": "TC-158",
+    "path": "tests/ui/settings/test_config_page.py",
+    "name": "test_positive_unsaved_validity_discarded",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-159",
+    "path": "tests/ui/settings/test_profile_settings_page.py",
+    "name": "test_positive_reload",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-160",
+    "path": "tests/ui/settings/test_profile_settings_page.py",
+    "name": "test_negative_direct_access_without_login",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-161",
+    "path": "tests/ui/settings/test_profile_settings_page.py",
+    "name": "test_negative_access_after_logout",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-162",
+    "path": "tests/ui/sidebar/test_sidebar_page.py",
+    "name": "test_positive_main_navigation",
+    "param": "chromium-Home"
+  },
+  {
+    "id": "TC-163",
+    "path": "tests/ui/sidebar/test_sidebar_page.py",
+    "name": "test_positive_main_navigation",
+    "param": "chromium-Dashboard"
+  },
+  {
+    "id": "TC-164",
+    "path": "tests/ui/sidebar/test_sidebar_page.py",
+    "name": "test_positive_main_navigation",
+    "param": "chromium-Onboarding"
+  },
+  {
+    "id": "TC-165",
+    "path": "tests/ui/sidebar/test_sidebar_page.py",
+    "name": "test_positive_main_navigation",
+    "param": "chromium-Profiles"
+  },
+  {
+    "id": "TC-166",
+    "path": "tests/ui/sidebar/test_sidebar_page.py",
+    "name": "test_positive_main_navigation",
+    "param": "chromium-Forms"
+  },
+  {
+    "id": "TC-167",
+    "path": "tests/ui/sidebar/test_sidebar_page.py",
+    "name": "test_positive_main_navigation",
+    "param": "chromium-Transactions"
+  },
+  {
+    "id": "TC-168",
+    "path": "tests/ui/sidebar/test_sidebar_page.py",
+    "name": "test_positive_main_navigation",
+    "param": "chromium-Screening"
+  },
+  {
+    "id": "TC-169",
+    "path": "tests/ui/sidebar/test_sidebar_page.py",
+    "name": "test_positive_settings_navigation",
+    "param": "chromium-Activity Logs"
+  },
+  {
+    "id": "TC-170",
+    "path": "tests/ui/sidebar/test_sidebar_page.py",
+    "name": "test_positive_settings_navigation",
+    "param": "chromium-Access Control"
+  },
+  {
+    "id": "TC-171",
+    "path": "tests/ui/sidebar/test_sidebar_page.py",
+    "name": "test_positive_settings_navigation",
+    "param": "chromium-Profile Settings"
+  },
+  {
+    "id": "TC-172",
+    "path": "tests/ui/sidebar/test_sidebar_page.py",
+    "name": "test_positive_settings_navigation",
+    "param": "chromium-Config"
+  },
+  {
+    "id": "TC-173",
+    "path": "tests/ui/sidebar/test_sidebar_page.py",
+    "name": "test_positive_collapsed_main_navigation",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-174",
+    "path": "tests/ui/sidebar/test_sidebar_page.py",
+    "name": "test_positive_collapsed_settings_navigation",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-175",
+    "path": "tests/ui/test_entity_onboarding_functional_gaps.py",
+    "name": "test_positive_entity_gap_resume_exact_pending_client",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-176",
+    "path": "tests/ui/test_entity_onboarding_functional_gaps.py",
+    "name": "test_negative_entity_gap_pending_navigation_isolation",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-177",
+    "path": "tests/ui/test_entity_onboarding_functional_gaps.py",
+    "name": "test_positive_entity_gap_tab_roundtrip_identity",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-178",
+    "path": "tests/ui/test_entity_onboarding_functional_gaps.py",
+    "name": "test_negative_entity_gap_process_access_after_logout",
+    "param": "chromium-Documents"
+  },
+  {
+    "id": "TC-179",
+    "path": "tests/ui/test_entity_onboarding_functional_gaps.py",
+    "name": "test_negative_entity_gap_process_access_after_logout",
+    "param": "chromium-Screening"
+  },
+  {
+    "id": "TC-180",
+    "path": "tests/ui/test_entity_onboarding_functional_gaps.py",
+    "name": "test_negative_entity_gap_process_access_after_logout",
+    "param": "chromium-KYC Form"
+  },
+  {
+    "id": "TC-181",
+    "path": "tests/ui/test_entity_onboarding_functional_gaps.py",
+    "name": "test_negative_entity_gap_process_access_after_logout",
+    "param": "chromium-Risk Assessment"
+  },
+  {
+    "id": "TC-182",
+    "path": "tests/ui/test_entity_onboarding_functional_gaps.py",
+    "name": "test_negative_entity_gap_process_access_after_logout",
+    "param": "chromium-Ownership"
+  },
+  {
+    "id": "TC-183",
+    "path": "tests/ui/test_entity_profile_documents_risk_gaps.py",
+    "name": "test_positive_entity_profile_exact_identity_after_reload",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-184",
+    "path": "tests/ui/test_entity_profile_documents_risk_gaps.py",
+    "name": "test_negative_entity_profile_direct_access_after_logout",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-185",
+    "path": "tests/ui/test_entity_profile_documents_risk_gaps.py",
+    "name": "test_positive_entity_documents_upload_reload",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-186",
+    "path": "tests/ui/test_entity_profile_documents_risk_gaps.py",
+    "name": "test_positive_entity_risk_saved_state_after_reload",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-187",
+    "path": "tests/ui/test_entity_profile_documents_risk_gaps.py",
+    "name": "test_negative_entity_risk_state_after_client_switch",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-188",
+    "path": "tests/ui/test_entity_remaining_gaps.py",
+    "name": "test_positive_entity_ownership_reload",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-189",
+    "path": "tests/ui/test_entity_remaining_gaps.py",
+    "name": "test_positive_entity_kyc_reload",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-190",
+    "path": "tests/ui/test_entity_remaining_gaps.py",
+    "name": "test_negative_entity_screening_client_switch",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-191",
+    "path": "tests/ui/test_entity_remaining_gaps.py",
+    "name": "test_negative_entity_activities_nonexistent_search",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-192",
+    "path": "tests/ui/test_entity_sections_functional_page.py",
+    "name": "test_incomplete_kyc_save_disabled",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-193",
+    "path": "tests/ui/test_individual_onboarding_functional_gaps.py",
+    "name": "test_positive_individual_gap_resume_exact_pending_client",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-194",
+    "path": "tests/ui/test_individual_onboarding_functional_gaps.py",
+    "name": "test_negative_individual_gap_pending_client_navigation_isolation",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-195",
+    "path": "tests/ui/test_individual_onboarding_functional_gaps.py",
+    "name": "test_negative_individual_gap_process_access_after_logout",
+    "param": "chromium-Verification"
+  },
+  {
+    "id": "TC-196",
+    "path": "tests/ui/test_individual_onboarding_functional_gaps.py",
+    "name": "test_negative_individual_gap_process_access_after_logout",
+    "param": "chromium-KYC Form"
+  },
+  {
+    "id": "TC-197",
+    "path": "tests/ui/test_individual_onboarding_functional_gaps.py",
+    "name": "test_negative_individual_gap_process_access_after_logout",
+    "param": "chromium-Risk Assessment"
+  },
+  {
+    "id": "TC-198",
+    "path": "tests/ui/test_listing_invitation_gaps.py",
+    "name": "test_negative_pending_search_switch_no_stale_rows",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-199",
+    "path": "tests/ui/test_listing_invitation_gaps.py",
+    "name": "test_negative_profiles_search_switch_no_stale_rows",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-200",
+    "path": "tests/ui/test_listing_invitation_gaps.py",
+    "name": "test_negative_invitation_unsent_draft_after_reload",
+    "param": "chromium-Individual"
+  },
+  {
+    "id": "TC-201",
+    "path": "tests/ui/test_listing_invitation_gaps.py",
+    "name": "test_negative_invitation_unsent_draft_after_reload",
+    "param": "chromium-Entity"
+  },
+  {
+    "id": "TC-202",
+    "path": "tests/ui/test_settings_functional_gaps.py",
+    "name": "test_negative_settings_direct_access_after_logout",
+    "param": "chromium-Profile Settings"
+  },
+  {
+    "id": "TC-203",
+    "path": "tests/ui/test_settings_functional_gaps.py",
+    "name": "test_negative_settings_direct_access_after_logout",
+    "param": "chromium-Config"
+  },
+  {
+    "id": "TC-204",
+    "path": "tests/ui/test_settings_functional_gaps.py",
+    "name": "test_positive_access_control_table_schema_roundtrip",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-205",
+    "path": "tests/ui/test_settings_functional_gaps.py",
+    "name": "test_positive_config_state_after_navigation",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-206",
+    "path": "tests/ui/test_settings_functional_gaps.py",
+    "name": "test_negative_activity_client_search_switch",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-207",
+    "path": "tests/ui/test_transaction_page.py",
+    "name": "test_negative_empty_form_is_rejected",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-208",
+    "path": "tests/ui/test_transaction_page.py",
+    "name": "test_negative_financial_submission",
+    "param": "chromium-add-propertyValue--100"
+  },
+  {
+    "id": "TC-209",
+    "path": "tests/ui/test_transaction_page.py",
+    "name": "test_negative_financial_submission",
+    "param": "chromium-add-amount--50"
+  },
+  {
+    "id": "TC-210",
+    "path": "tests/ui/test_transaction_page.py",
+    "name": "test_negative_financial_submission",
+    "param": "chromium-add-amount--0.01"
+  },
+  {
+    "id": "TC-211",
+    "path": "tests/ui/test_transaction_page.py",
+    "name": "test_negative_financial_submission",
+    "param": "chromium-edit-propertyValue--100"
+  },
+  {
+    "id": "TC-212",
+    "path": "tests/ui/test_transaction_page.py",
+    "name": "test_negative_financial_submission",
+    "param": "chromium-edit-amount--50"
+  },
+  {
+    "id": "TC-213",
+    "path": "tests/ui/test_transaction_page.py",
+    "name": "test_negative_financial_submission",
+    "param": "chromium-edit-amount--0.01"
+  },
+  {
+    "id": "TC-214",
+    "path": "tests/ui/test_transaction_page.py",
+    "name": "test_negative_create_transaction_with_zero_amounts",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-215",
+    "path": "tests/ui/test_transaction_page.py",
+    "name": "test_negative_edit_positive_amounts_to_zero",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-216",
+    "path": "tests/ui/test_transaction_page.py",
+    "name": "test_negative_future_date_disabled",
+    "param": "chromium"
+  },
+  {
+    "id": "TC-217",
+    "path": "tests/ui/test_transaction_page.py",
+    "name": "test_negative_same_client_both_roles",
+    "param": "chromium-seller-buyer"
+  },
+  {
+    "id": "TC-218",
+    "path": "tests/ui/test_transaction_page.py",
+    "name": "test_negative_same_client_both_roles",
+    "param": "chromium-buyer-seller"
+  },
+  {
+    "id": "TC-219",
+    "path": "tests/ui/test_transaction_page.py",
+    "name": "test_positive_export_excel_content",
+    "param": "chromium-Current page only"
+  },
+  {
+    "id": "TC-220",
+    "path": "tests/ui/test_transaction_page.py",
+    "name": "test_positive_export_excel_content",
+    "param": "chromium-All data"
+  },
+  {
+    "id": "TC-221",
+    "path": "tests/ui/test_transaction_page.py",
+    "name": "test_positive_document_upload_and_delete",
+    "param": "chromium-png-image/png"
+  },
+  {
+    "id": "TC-222",
+    "path": "tests/ui/test_transaction_page.py",
+    "name": "test_positive_document_upload_and_delete",
+    "param": "chromium-jpg-image/jpeg"
+  },
+  {
+    "id": "TC-223",
+    "path": "tests/ui/test_transaction_page.py",
+    "name": "test_positive_document_upload_and_delete",
+    "param": "chromium-jpeg-image/jpeg"
+  },
+  {
+    "id": "TC-224",
+    "path": "tests/ui/test_transaction_page.py",
+    "name": "test_positive_document_upload_and_delete",
+    "param": "chromium-pdf-application/pdf"
+  },
+  {
+    "id": "TC-225",
+    "path": "tests/ui/test_transaction_page.py",
+    "name": "test_negative_access_after_logout",
+    "param": "chromium"
+  }
+]

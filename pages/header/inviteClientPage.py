@@ -1,3 +1,4 @@
+from config.tenant_loader import tenant_text, tenant_data
 import re
 import time
 
@@ -66,8 +67,8 @@ class InviteClientPage:
         ).locator(".ant-select:visible")
 
     def open(self):
-        assert self.origin.rstrip("/") == "https://sentinel-austrac-qa.northlark.com"
-        self.page.goto(self.origin + "/nolimit/app/home", wait_until="domcontentloaded")
+        assert self.origin.rstrip("/") == tenant_text("https://sentinel-austrac-qa.northlark.com")
+        self.page.goto(self.origin + tenant_text("/nolimit/app/home"), wait_until="domcontentloaded")
         expect(self.main.get_by_role("heading", name="Welcome", exact=True)).to_be_visible(timeout=30000)
         expect(self.invite_button).to_be_visible()
 
@@ -314,7 +315,7 @@ class InviteClientPage:
         while time.monotonic() < deadline:
 
             self.page.goto(
-                self.origin + "/nolimit/app/onboarding",
+                self.origin + tenant_text("/nolimit/app/onboarding"),
                 wait_until="domcontentloaded"
             )
 

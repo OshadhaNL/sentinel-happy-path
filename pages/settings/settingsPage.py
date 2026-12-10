@@ -1,13 +1,14 @@
+from config.tenant_loader import tenant_text, tenant_data
 import re
 
 from playwright.sync_api import expect
 
 
 SETTINGS_ROUTES = {
-    "Activity Logs": "/nolimit/app/activity-logs",
-    "Access Control": "/nolimit/app/access-control",
-    "Profile Settings": "/nolimit/app/profile-settings",
-    "Config": "/nolimit/app/config",
+    "Activity Logs": tenant_text("/nolimit/app/activity-logs"),
+    "Access Control": tenant_text("/nolimit/app/access-control"),
+    "Profile Settings": tenant_text("/nolimit/app/profile-settings"),
+    "Config": tenant_text("/nolimit/app/config"),
 }
 
 
@@ -48,19 +49,19 @@ class SettingsPage:
         # exact accessible names.
 
         self.activity_logs_link = self.sidebar.locator(
-            'a[href="/nolimit/app/activity-logs"]'
+            tenant_text('a[href="/nolimit/app/activity-logs"]')
         )
 
         self.access_control_link = self.sidebar.locator(
-            'a[href="/nolimit/app/access-control"]'
+            tenant_text('a[href="/nolimit/app/access-control"]')
         )
 
         self.profile_settings_link = self.sidebar.locator(
-            'a[href="/nolimit/app/profile-settings"]'
+            tenant_text('a[href="/nolimit/app/profile-settings"]')
         )
 
         self.config_link = self.sidebar.locator(
-            'a[href="/nolimit/app/config"]'
+            tenant_text('a[href="/nolimit/app/config"]')
         )
 
         self.settings_links = {

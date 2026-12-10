@@ -1,0 +1,4 @@
+# Batch 5
+Eight read-only tests. Existing Batch 4 navigation copied unchanged; no existing files overwritten. Existing login configuration and optional pending entity IDs retained. No save, Analyze, approval or transaction creation.
+
+KYC snapshots cover six inputs and connected-party row text, not all fields. Ownership snapshots cover entity name and profile card text. Screening snapshots cover single-screening controls and history text, not execution or daily results. Snapshot stability is a heuristic, not proof of API hydration. Client-switch checks do not establish backend authorization. Activities uses the archived individual Activities page object as a hypothesis for shared entity controls; entity DOM and exact headers require live confirmation. Search clear verifies input only, not restored results. Static Python compilation and ZIP integrity only; live execution pending.

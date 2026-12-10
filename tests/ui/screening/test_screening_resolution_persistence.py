@@ -1,3 +1,4 @@
+from config.tenant_loader import tenant_text, tenant_data
 import os
 import re
 
@@ -5,7 +6,7 @@ import pytest
 
 from playwright.sync_api import expect
 
-from pages.loginPage import LoginPage
+from pages.login.loginPage import LoginPage
 
 from pages.screening.screeningDailyPage import (
     ScreeningDailyPage,
@@ -52,7 +53,7 @@ def disposable_screening(page, base_url):
     login.click_login()
 
     expect(page).to_have_url(
-        re.compile(r".*/nolimit/app/home/?$"),
+        re.compile(tenant_text(r".*/nolimit/app/home/?$")),
         timeout=60000,
     )
 

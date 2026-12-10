@@ -1,3 +1,4 @@
+from config.tenant_loader import tenant_text, tenant_data
 
 import re
 
@@ -9,7 +10,7 @@ from pages.profiles.individual.individualProfilePage import IndividualProfilePag
 class IndividualVerificationPage(IndividualProfilePage):
     """Read-only checks for processed identity verification details."""
 
-    CLIENT_ID = "SENTINELE7CE963CAACEA23"
+    CLIENT_ID = tenant_data('TEST_INDIVIDUAL_CLIENT_ID', "SENTINELE7CE963CAACEA23")
 
     LABELS = (
         "Face Match",

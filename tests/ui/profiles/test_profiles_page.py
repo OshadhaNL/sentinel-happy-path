@@ -1,3 +1,4 @@
+from config.tenant_loader import tenant_text, tenant_data
 
 import os
 import re
@@ -10,7 +11,8 @@ from playwright.sync_api import (
     TimeoutError as PlaywrightTimeoutError,
 )
 
-from pages.loginPage import LoginPage
+from pages.login.loginPage import LoginPage
+from pages.header.headerPage import HeaderPage
 from pages.profiles.profilesPage import ProfilesPage
 
 
@@ -43,7 +45,7 @@ class TestProfilesPage:
         self.login.click_login()
 
         expect(page).to_have_url(
-            re.compile(r".*/nolimit/app/home/?$"),
+            re.compile(tenant_text(r".*/nolimit/app/home/?$")),
             timeout=45000
         )
 
@@ -397,6 +399,12 @@ class TestProfilesPage:
     # ==========================================
 
     def test_my_files_shows_logged_in_user_records(self):
+        logged_in_user = os.getenv("TEST_DISPLAY_NAME", "").strip()
+        if not logged_in_user:
+            header = HeaderPage(self.page)
+            expect(header.username).to_have_text(re.compile(r"\S"), timeout=15000)
+            logged_in_user = header.get_username()
+
         self.profiles.select_my_files()
 
         records = self.profiles.get_all_records()
@@ -404,12 +412,6 @@ class TestProfilesPage:
         assert records, (
             "No records found under My Files"
         )
-
-        # Obtain expected account name from authenticated header.
-        # If the navbar DOM differs, provide TEST_DISPLAY_NAME explicitly.
-        logged_in_user = os.getenv("TEST_DISPLAY_NAME")
-        if not logged_in_user:
-            pytest.skip("Set TEST_DISPLAY_NAME to verify My Files ownership without a hardcoded user")
 
         for record in records:
             actual_user = record["onboarded_by"]
@@ -480,7 +482,7 @@ class TestProfilesAdditionalRegression:
         login.enter_email(email)
         login.enter_password(password)
         login.click_login()
-        expect(page).to_have_url(re.compile(r'.*/nolimit/app/home/?$'), timeout=45000)
+        expect(page).to_have_url(re.compile(tenant_text(r'.*/nolimit/app/home/?$')), timeout=45000)
         self.profiles = ProfilesPage(page)
         self.profiles.open_profiles()
 
@@ -512,9 +514,21 @@ class TestProfilesAdditionalRegression:
         assert results, 'Known partial name returned no records'
 
     def test_negative_search_no_unrelated_results(self):
-        self.profiles.perform_search('SENTINEL_NOT_A_REAL_CLIENT_987654321')
-        self.profiles.wait_for_search_to_settle()
-        self.profiles.assert_rows_match_search('SENTINEL_NOT_A_REAL_CLIENT_987654321')
+        query = "SENTINEL_NOT_A_REAL_CLIENT_987654321"
+
+        self.profiles.select_all_files()
+        self.profiles.wait_for_profile_records()
+
+        self.profiles.perform_search(query)
+
+        self.profiles.wait_for_empty_search_results()
+
+        results = self.profiles.assert_rows_match_search(query)
+
+        assert not results, (
+            "Searching for a nonexistent client returned "
+            "unexpected profile records."
+        )
 
     @pytest.mark.parametrize('query', ['<script>alert(1)</script>', '" OR 1=1 --', '@#$%^&*'])
     def test_negative_search_special_input_safe(self, query):
@@ -566,7 +580,7 @@ class TestProfilesAdditionalRegression:
     def test_negative_client_links_do_not_use_external_or_javascript_urls(self):
         for link in self.profiles.rows.locator('a.table-link').all():
             href = link.get_attribute('href') or ''
-            assert href.startswith('/nolimit/app/profiles/'), href
+            assert href.startswith(tenant_text('/nolimit/app/profiles/')), href
 
     def test_my_files_all_files_tab_state(self):
         self.profiles.select_my_files()
@@ -580,8 +594,8 @@ class TestProfilesAdditionalRegression:
             page = context.new_page()
             from urllib.parse import urlparse
             parsed = urlparse(base_url)
-            page.goto(f'{parsed.scheme}://{parsed.netloc}/nolimit/app/profiles', wait_until='domcontentloaded')
-            expect(page).to_have_url(re.compile(r'.*/nolimit/login/?(?:\?.*)?$'), timeout=20000)
+            page.goto(tenant_text(f'{parsed.scheme}://{parsed.netloc}/nolimit/app/profiles'), wait_until='domcontentloaded')
+            expect(page).to_have_url(re.compile(tenant_text(r'.*/nolimit/login/?(?:\?.*)?$')), timeout=20000)
         finally:
             context.close()
 
@@ -599,7 +613,7 @@ class TestProfilesExtendedRegression:
         login.enter_email(email)
         login.enter_password(password)
         login.click_login()
-        expect(page).to_have_url(re.compile(r'.*/nolimit/app/home/?$'), timeout=45000)
+        expect(page).to_have_url(re.compile(tenant_text(r'.*/nolimit/app/home/?$')), timeout=45000)
         self.profiles = ProfilesPage(page)
         self.profiles.open_profiles()
 

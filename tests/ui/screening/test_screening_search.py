@@ -1,7 +1,7 @@
 import pytest
 from playwright.sync_api import expect
 from pages.screening.screeningDailyPage import ScreeningDailyPage
-from pages.loginPage import LoginPage
+from pages.login.loginPage import LoginPage
 import os
 import re
 

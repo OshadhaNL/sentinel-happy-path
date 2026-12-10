@@ -11,7 +11,7 @@ import re
 import pytest
 from playwright.sync_api import Page, expect
 
-from pages.loginPage import LoginPage
+from pages.login.loginPage import LoginPage
 from pages.profiles.individual.individualProfilePage import IndividualProfilePage
 from pages.profiles.profileNavigation import open_client_profile
 

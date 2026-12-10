@@ -8,7 +8,7 @@ import pytest
 
 from playwright.sync_api import expect
 
-from pages.loginPage import LoginPage
+from pages.login.loginPage import LoginPage
 from pages.header.headerPage import HeaderPage, ThemeRestorationIssue
 
 from tests.ui.header_test_data import (
@@ -882,7 +882,7 @@ class TestInvitationLanguage:
 
         expect(
             invite.get_selected_language()
-        ).to_have_text(language)
+        ).to_have_text(invite.invitation_language_label(language))
 
     def test_positive_invite_language_info_icon(
         self,
@@ -998,27 +998,23 @@ class TestInvitationEmailValidation:
         "client_type",
         CLIENT_TYPES,
     )
-    def test_positive_invite_plus_email_address(
+    def test_negative_invite_plus_email_address(
         self,
         invite,
         client_type,
     ):
-
         invite.select_client_type(client_type)
-
-        invite.email.fill(
-            "automation+test@example.test"
-        )
-
+        email = "automation+test@example.test"
+        invite.email.fill(email)
         invite.email.press("Tab")
 
-        assert invite.email.evaluate(
-            "element => element.validity.valid"
+        # Sentinel rejects plus-addressing even when native HTML email
+        # validation accepts it. Verify the application-specific error.
+        expect(invite.email).to_have_value(email)
+        expect(invite.field_error("email")).to_be_visible()
+        expect(invite.field_error("email")).to_contain_text(
+            INVALID_EMAIL_MESSAGE
         )
-
-        expect(
-            invite.field_error("email")
-        ).to_have_count(0)
 
 
 # ==================================================
@@ -1465,7 +1461,6 @@ class TestHeaderTheme:
 
         assert theme_header.get_theme() != original
 
-    @pytest.mark.xfail(raises=ThemeRestorationIssue, strict=False, reason="Known theme restoration issue; XPASS requires review.")
     def test_positive_theme_switch_back(
         self,
         theme_header,

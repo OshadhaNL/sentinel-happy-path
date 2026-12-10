@@ -1,3 +1,4 @@
+from config.tenant_loader import tenant_text, tenant_data
 
 import re
 from playwright.sync_api import Page, expect
@@ -461,8 +462,8 @@ class IndividualOnboardingPage:
     def verify_page_loaded(self):
         expect(self.page).to_have_url(
             re.compile(
-                r".*/nolimit/app/onboarding/individual/process"
-                r"\?(?=[^#]*\bstep=verification(?:&|$)).+"
+                tenant_text(r".*/nolimit/app/onboarding/individual/process"
+                r"\?(?=[^#]*\bstep=verification(?:&|$)).+")
             ),
             timeout=30000
         )
@@ -558,8 +559,8 @@ class IndividualOnboardingPage:
         # Application returns to New Onboarding.
         expect(self.page).to_have_url(
             re.compile(
-                r".*/nolimit/app/onboarding/?"
-                r"(?:\?step=new)?$"
+                tenant_text(r".*/nolimit/app/onboarding/?"
+                r"(?:\?step=new)?$")
             ),
             timeout=15000
         )
@@ -602,6 +603,9 @@ class IndividualOnboardingPage:
         expect(self.camera_warning_popup).to_be_hidden()
 
     def accept_camera_warning(self):
+        import os
+        if os.getenv("SENTINEL_NO_REAL_CAMERA") == "1":
+            raise AssertionError("Real camera blocked by non-camera execution mode")
         self.camera_understand_button.click()
         expect(self.camera_warning_content).to_be_hidden()
 
@@ -1045,8 +1049,8 @@ class IndividualOnboardingPage:
     def verify_still_on_verification_page(self):
         expect(self.page).to_have_url(
             re.compile(
-                r"/nolimit/app/onboarding/individual/process"
-                r"\?(?=[^#]*\bstep=verification\b)[^#]+"
+                tenant_text(r"/nolimit/app/onboarding/individual/process"
+                r"\?(?=[^#]*\bstep=verification\b)[^#]+")
             )
         )
 
@@ -1135,8 +1139,8 @@ class IndividualOnboardingPage:
     def verify_review_verification_url(self):
         expect(self.page).to_have_url(
             re.compile(
-                r"/nolimit/app/onboarding/individual/process"
-                r"\?(?=[^#]*\bstep=verification\b)[^#]+"
+                tenant_text(r"/nolimit/app/onboarding/individual/process"
+                r"\?(?=[^#]*\bstep=verification\b)[^#]+")
             )
         )
 
@@ -1349,7 +1353,7 @@ class IndividualOnboardingPage:
         # Wait briefly for a save response or navigation.
         try:
             self.page.wait_for_url(
-                "**/nolimit/app/onboarding/individual/process?*step=documents*",
+                tenant_text("**/nolimit/app/onboarding/individual/process?*step=documents*"),
                 timeout=10000
             )
         except TimeoutError:
@@ -1814,8 +1818,8 @@ class IndividualOnboardingPage:
         try:
             expect(self.page).to_have_url(
                 re.compile(
-                    r"[?&]step=documents(?:&|$).*"
-                    r"[?&]type=verify(?:&|$)"
+                    r"(?=.*[?&]step=documents(?:&|$))"
+                    r"(?=.*[?&]type=verify(?:&|$)).*"
                 ),
                 timeout=30000
             )
@@ -1852,23 +1856,16 @@ class IndividualOnboardingPage:
         self.click_documents_subtab("Verify")
         self.verify_documents_subtab_active("Verify")
 
-        # Wait for the Verify tab's document data to load.
-        expect(
-            self.page.locator(".border-box-label")
-            .filter(has_text=re.compile(r"^\s*Consent Letter\s*$"))
-        ).to_be_visible(timeout=30000)
+        for group_name in ["Driver Licence", "Verification"]:
+            self.get_verify_group(group_name)
 
         expect(
-            self.page.locator(".border-box-label")
-            .filter(has_text=re.compile(r"^\s*Driver Licence\s*$"))
-        ).to_be_visible(timeout=30000)
+            self.page.locator(".border-box-label").filter(
+                has_text=re.compile(r"^\s*Consent Letter\s*$")
+            )
+        ).to_have_count(0)
 
-        expect(
-            self.page.locator(".border-box-label")
-            .filter(has_text=re.compile(r"^\s*Verification\s*$"))
-        ).to_be_visible(timeout=30000)
-
-        print("Documents Verify tab loaded.")
+        print("Internal onboarding Verify tab loaded.")
 
 
     def get_verify_reference_id(self):
@@ -1880,14 +1877,10 @@ class IndividualOnboardingPage:
 
         return reference.inner_text().strip()
 
-
     def get_verify_expected_documents(self):
         reference_id = self.get_verify_reference_id()
 
         return {
-            "Consent Letter": [
-                f"consent-letter-{reference_id}.pdf"
-            ],
             "Driver Licence": [
                 "doc-front.jpg",
                 "doc-back.jpg"
@@ -1897,7 +1890,6 @@ class IndividualOnboardingPage:
                 f"{reference_id}-Facial Biometrics Verification.pdf"
             ]
         }
-
 
     def get_verify_group(self, group_name):
         group = self.page.locator(".border-box").filter(
@@ -3570,7 +3562,7 @@ class IndividualOnboardingPage:
         ).click()
 
         expect(self.page).to_have_url(
-            re.compile(r".*/nolimit/app/profiles/?$")
+            re.compile(tenant_text(r".*/nolimit/app/profiles/?$"))
         )
 
         expect(
@@ -3657,8 +3649,8 @@ class IndividualOnboardingPage:
 
         expect(self.page).to_have_url(
             re.compile(
-                rf"/nolimit/app/profiles/individual/process"
-                rf"\?.*client={re.escape(client_id)}(?:&|$)"
+                tenant_text(rf"/nolimit/app/profiles/individual/process"
+                rf"\?.*client={re.escape(client_id)}(?:&|$)")
             ),
             timeout=15000
         )
@@ -3726,7 +3718,7 @@ class IndividualOnboardingPage:
 
         return badge.inner_text().strip()
 
-    def profile_verify_processed_details(self):
+    def profile_verify_processed_details(self, expected_document_type="Driver Licence"):
 
         required_fields = [
             "Face Match",
@@ -3736,18 +3728,36 @@ class IndividualOnboardingPage:
             "First Name",
             "Last Name",
             "Date of Birth",
-            "Driver Licence Number",
-            "Personal Number",
             "Expiry Date",
             "Gender",
             "Nationality",
             "Issue Date",
             "Place of Birth",
             "Address",
-            "Residential Address",
             "Face Recognition Time",
             "Text Extraction Time",
         ]
+
+        # Validate the saved type against the expected test fixture, not
+        # against a type inferred from the saved profile itself.
+        aliases = {
+            "Driver Licence": "driver licence",
+            "Driving Licence": "driver licence",
+            "National ID Card": "national id card",
+            "National Identity Card": "national id card",
+        }
+        expected_type = aliases.get(expected_document_type)
+        assert expected_type, f"Unsupported expected document type: {expected_document_type}"
+        actual_type = self.profile_verification_field_value("Type of Document")
+        assert aliases.get(actual_type) == expected_type, (
+            f"Expected document type {expected_document_type!r}, got {actual_type!r}"
+        )
+        if expected_type == "national id card":
+            required_fields.extend(["National ID Card Number", "Occupation"])
+        else:
+            required_fields.extend([
+                "Driver Licence Number", "Personal Number", "Residential Address"
+            ])
 
         # This field can legitimately be empty.
         optional_empty_fields = {

@@ -1,10 +1,11 @@
 """Sentinel Screening page object (Playwright synchronous API)."""
+from config.tenant_loader import tenant_text, tenant_data
 import re
 from playwright.sync_api import Page, expect
 
 
 class ScreeningPage:
-    PATH = "/nolimit/app/screening"
+    PATH = tenant_text("/nolimit/app/screening")
     DESCRIPTION = "Conducts PEP, sanction, and adverse media checks on clients."
     DAILY_HEADERS = (
         "Name", "Profile ID", "Mandatory Actions", "Resolved Hits", "Total Hits",

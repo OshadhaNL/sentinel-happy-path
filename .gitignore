@@ -9,3 +9,30 @@ playwright/.auth/
 test-results/
 playwright-report/
 reports/
+
+# Python generated files
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.venv/
+
+# IDE
+.idea/
+.vscode/
+
+# Credentials
+.env
+.env.*
+!.env.example
+
+# Generated reports and artifacts
+reports/
+*.html
+*.zip
+trace.zip
+
+# Old backups
+backups/
+login_backup/
+sentinel-critical-dynamic/

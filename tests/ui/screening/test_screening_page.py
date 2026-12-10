@@ -8,6 +8,7 @@ Writes / external screening calls are opt-in:
 Result-page tests require SCREENING_ALLOW_ANALYZE=1 and a disposable test name.
 The result UI was not supplied, so unknown selectors are not asserted as facts.
 """
+from config.tenant_loader import tenant_text, tenant_data
 import os
 import re
 import uuid
@@ -15,7 +16,7 @@ import uuid
 import pytest
 from playwright.sync_api import Page, expect
 
-from pages.loginPage import LoginPage
+from pages.login.loginPage import LoginPage
 from pages.screening.screeningPage import ScreeningPage
 
 
@@ -40,7 +41,7 @@ def screening(page: Page, base_url: str):
     login.enter_email(email)
     login.enter_password(password)
     login.click_login()
-    expect(page).to_have_url(re.compile(r".*/nolimit/app/home/?$"), timeout=30000)
+    expect(page).to_have_url(re.compile(tenant_text(r".*/nolimit/app/home/?$")), timeout=30000)
     obj = ScreeningPage(page)
     obj.open(base_url)
     return obj

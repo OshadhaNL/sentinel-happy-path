@@ -1,0 +1,1 @@
+Documents: exact Ref ID heading. KYC: exact Client ID heading. Other tabs: exact process URL client parameter, active tab and existing section readiness checks; not independent rendered data identity. Existing page objects unchanged. Live execution pending.

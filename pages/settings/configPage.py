@@ -1,3 +1,5 @@
+from config.tenant_loader import tenant_text, tenant_data
+import os
 import re
 from urllib.parse import urlsplit
 
@@ -6,7 +8,7 @@ from playwright.sync_api import Page, expect
 
 class ConfigPage:
 
-    QA_ORIGIN = "https://sentinel-austrac-qa.northlark.com"
+    QA_ORIGIN = tenant_text("https://sentinel-austrac-qa.northlark.com")
 
     UNITS = (
         "Minutes",
@@ -167,7 +169,7 @@ class ConfigPage:
         )
 
         self.page.goto(
-            f"{origin}/nolimit/app/config",
+            tenant_text(f"{origin}/nolimit/app/config"),
             wait_until="domcontentloaded",
             timeout=60000
         )
@@ -178,9 +180,39 @@ class ConfigPage:
 
         expect(self.heading).to_be_visible(timeout=30000)
 
-        expect(self.main.get_by_role("switch")).to_have_count(
-            8, timeout=30000
+        expected_switches = (
+            "Individual Onboarding Source of Funds uploader",
+            "Risk Assessment approval",
+            "Reminder emails to end user",
+            "Invite expiry email to admin",
+            "Configure end-user email and default login language",
+            "Allow clients to send feedback",
+            "Show the Forms module",
+            "Show property listing",
         )
+
+        for label in expected_switches:
+            switch = self.switch_row(label).get_by_role("switch")
+
+            expect(switch).to_have_count(1, timeout=15000)
+            expect(switch).to_be_visible(timeout=15000)
+
+        # Diagnose unexpected switches without changing their states.
+        all_switches = self.main.get_by_role("switch")
+        actual_count = all_switches.count()
+
+        print(f"Expected configuration switches: {len(expected_switches)}")
+        print(f"Actual switches detected: {actual_count}")
+
+        if actual_count != len(expected_switches):
+            print("Unexpected switch count detected.")
+
+            for index, switch in enumerate(all_switches.all()):
+                print(
+                    f"Switch {index + 1}: "
+                    f"{switch.evaluate('(el) => el.parentElement.parentElement.innerText')}"
+                )
+
         expect(self.current_validity).to_be_visible(timeout=30000)
         expect(self.current_validity).to_have_text(
             re.compile(r"^Currently:\s*\d+\s+\w+"), timeout=30000
@@ -195,14 +227,14 @@ class ConfigPage:
         expect(self.validity_input).to_be_enabled(timeout=30000)
         expect(self.save_button).to_be_enabled(timeout=30000)
 
-
     def reload(self):
-
-        self.page.reload(
-            wait_until="domcontentloaded",
-            timeout=60000
+        response = self.page.reload(wait_until="commit", timeout=60000)
+        assert response is not None, "Configuration reload returned no response."
+        assert response.ok, f"Configuration reload failed: HTTP {response.status}"
+        expect(self.page).to_have_url(
+            re.compile(re.escape(self.QA_ORIGIN) + tenant_text(r"/nolimit/app/config/?(?:[?#].*)?$")),
+            timeout=30000,
         )
-
         self.assert_loaded()
 
     # =====================================================
@@ -253,6 +285,8 @@ class ConfigPage:
         print(f"{label}: {'ON' if enabled else 'OFF'}")
 
     def set_switch(self, label, enabled):
+        if label != self.REMINDER:
+            assert os.getenv("CONFIG_ALLOW_PERSISTENT_WRITES") == "1", "Persistent switch writes disabled."
         switch = self.switch(label)
         if self.get_switch_state(label) != enabled:
             switch.scroll_into_view_if_needed()
@@ -358,19 +392,24 @@ class ConfigPage:
 
         assert unit in self.UNITS
 
-        if self.get_selected_unit(select) != unit:
-
-            self.open_dropdown(select)
-
-            option = self.dropdown_options().and_(self.page.locator(f'.ant-select-item-option[title="{unit}"]'))
-
-            expect(option).to_be_visible()
-
-            option.click()
-
-        expect(
-            select.locator(".ant-select-selection-item")
-        ).to_have_text(unit)
+        from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
+        combo = select.get_by_role("combobox")
+        for attempt in range(3):
+            if self.get_selected_unit(select) == unit:
+                return
+            try:
+                self.open_dropdown(select)
+                option = self.dropdown_options().and_(self.page.locator(f'.ant-select-item-option[title="{unit}"]'))
+                option.click(timeout=4000)
+                expect(select.locator(".ant-select-selection-item")).to_have_text(unit, timeout=5000)
+                return
+            except (AssertionError, PlaywrightTimeoutError):
+                if self.get_selected_unit(select) == unit:
+                    return
+                if combo.get_attribute("aria-expanded") == "true":
+                    combo.press("Escape")
+                if attempt == 2:
+                    raise
 
     def verify_dropdown_options(self, select):
 
@@ -536,6 +575,7 @@ class ConfigPage:
     # =====================================================
 
     def save_invitation_settings(self):
+        assert os.getenv("CONFIG_ALLOW_PERSISTENT_WRITES") == "1", "Persistent saves disabled."
 
         expect(self.save_button).to_be_enabled()
 

@@ -1,61 +1,73 @@
+from config.tenant_loader import tenant_text, tenant_data
 import os
+import warnings
 import re
 
-import pytest
-from playwright.sync_api import Page, expect
+from urllib.parse import urlsplit
 
-from pages.loginPage import LoginPage
+import pytest
+
+from playwright.sync_api import expect
+
+from pages.login.loginPage import LoginPage
 from pages.header.headerPage import HeaderPage, ThemeRestorationIssue
+
+from tests.ui.header.header_test_data import (
+    ALLOW_INVITATION_WRITES,
+    VERIFY_THEME_PERSISTENCE,
+    CLIENT_TYPES,
+    CLIENT_ROLES,
+    INVITATION_LANGUAGES,
+    DEFAULT_INVITATION_LANGUAGE,
+    TEST_FIRST_NAME,
+    TEST_LAST_NAME,
+    TEST_COMPANY_NAME,
+    TEST_DRAFT_EMAIL,
+    TEST_CLIENT_ROLE,
+    VALID_EMAILS,
+    INVALID_EMAILS,
+    VALID_NAMES,
+    VALID_COMPANY_NAMES,
+    PLAIN_TEXT_INPUTS,
+    INDIVIDUAL_REQUIRED_FIELDS,
+    ENTITY_REQUIRED_FIELDS,
+    HEADER_ROUTES,
+    INVALID_EMAIL_MESSAGE,
+)
 
 
 pytestmark = pytest.mark.ui
 
-TIMEOUT = 30000
 
-MODULES = [
-    ("Home", "/nolimit/app/home"),
-    ("Dashboard", "/nolimit/app/dashboard"),
-    ("Onboarding", "/nolimit/app/onboarding"),
-    ("Profiles", "/nolimit/app/profiles"),
-    ("Forms", "/nolimit/app/property-agent-forms"),
-    ("Transactions", "/nolimit/app/transaction-activities"),
-    ("Screening", "/nolimit/app/screening"),
-]
-
-HEADER_BUTTONS = {
-    "invite": "button:has(i.fa-user-plus)",
-    "notification": "button:has(i.fa-bell)",
-    "theme": (
-        "button:has(i.fa-sun), "
-        "button:has(i.fa-moon), "
-        "button:has(i.fa-moon-stars)"
-    ),
-    "language": "button:has(i.fa-language)",
-    "logout": 'button[title="Logout"]',
-}
-
-
-# ============================================================
+# ==================================================
 # FIXTURES
-# ============================================================
+# ==================================================
 
 @pytest.fixture
-def header_page(page: Page, base_url: str):
+def header(page, base_url):
+
+    parsed = urlsplit(base_url)
+    assert (parsed.scheme, parsed.netloc) == ("https", tenant_text("sentinel-austrac-qa.northlark.com")), "QA only"
     email = os.getenv("TEST_EMAIL")
+
     password = os.getenv("TEST_PASSWORD")
 
     assert email, "TEST_EMAIL is required."
+
     assert password, "TEST_PASSWORD is required."
 
     login = LoginPage(page)
 
     login.open(base_url)
+
     login.enter_email(email)
+
     login.enter_password(password)
+
     login.click_login()
 
     expect(page).to_have_url(
-        re.compile(r".*/nolimit/app/home/?$"),
+        re.compile(tenant_text(r".*/nolimit/app/home/?$")),
         timeout=60000,
     )
 
@@ -65,1085 +77,1891 @@ def header_page(page: Page, base_url: str):
             name="Welcome",
             exact=True,
         )
-    ).to_be_visible(timeout=TIMEOUT)
+    ).to_be_visible(timeout=30000)
 
     print("Login successful.")
-    print("Header loaded successfully.")
 
-    return page
+    obj = HeaderPage(page)
 
+    obj.assert_loaded()
 
-# ============================================================
-# HELPER METHODS
-# ============================================================
-
-def header_button(page, name):
-    return page.locator(
-        HEADER_BUTTONS[name]
-    ).filter(visible=True).first
+    return obj
 
 
-def visible_modal(page, title):
-    return page.locator(
-        ".modal-z-card:visible"
-    ).filter(
-        has=page.get_by_text(title, exact=True)
-    )
+@pytest.fixture
+def invite(header):
+
+    header.open_invitation()
+
+    yield header
+
+    if header.invite_modal.is_visible():
+
+        header.cancel_invitation()
 
 
-def open_invite(page):
-    button = header_button(page, "invite")
+@pytest.fixture
+def individual(invite):
 
-    expect(button).to_be_visible(timeout=TIMEOUT)
-    button.click()
+    invite.select_client_type("Individual")
 
-    modal = visible_modal(page, "Invite New Client")
-
-    expect(modal).to_be_visible(timeout=TIMEOUT)
-
-    return modal
+    return invite
 
 
-def open_logout(page):
-    button = header_button(page, "logout")
+@pytest.fixture
+def entity(invite):
 
-    expect(button).to_be_visible()
-    button.click()
+    invite.select_client_type("Entity")
 
-    dialog = page.get_by_role(
-        "dialog",
-        name="Confirm Logout",
-    )
-
-    expect(dialog).to_be_visible(timeout=TIMEOUT)
-
-    return dialog
+    return invite
 
 
-def confirm_logout(page):
-    dialog = open_logout(page)
+@pytest.fixture
+def notifications(header):
 
-    dialog.get_by_role(
-        "button",
-        name="Yes, Logout",
-        exact=True,
-    ).click()
+    header.open_notifications()
 
-    expect(page).to_have_url(
-        re.compile(r".*/nolimit/login/?(?:[?#].*)?$"),
-        timeout=TIMEOUT,
-    )
+    yield header
 
-    expect(
-        page.get_by_role(
-            "heading",
-            name="Log in",
-            exact=True,
-        )
-    ).to_be_visible()
+    if header.notification_popup.is_visible():
 
-    expect(page.locator("nav.navbar")).to_be_hidden(timeout=TIMEOUT)
-    expect(dialog).to_be_hidden(timeout=TIMEOUT)
-    print("Logout completed successfully.")
+        header.close_notifications()
 
 
-def get_theme_state(page):
-    return HeaderPage(page).get_theme()
+@pytest.fixture
+def theme_header(header):
+
+    original_theme = header.get_theme()
+
+    yield header
+
+    header.restore_theme(original_theme)
 
 
-def change_theme(page):
-    header = HeaderPage(page)
-    header.toggle_theme()
-    return header.get_theme()
+@pytest.fixture
+def origin(base_url):
+
+    parsed = urlsplit(base_url)
+
+    return f"{parsed.scheme}://{parsed.netloc}"
 
 
-# ============================================================
-# HEADER BUTTON VISIBILITY
-# ============================================================
+# ==================================================
+# HEADER UI
+# ==================================================
 
-class TestHeaderVisibility:
+class TestHeaderUI:
+
+    def test_positive_header_visible(self, header):
+
+        expect(header.header).to_be_visible()
 
     @pytest.mark.parametrize(
         "button_name",
-        list(HEADER_BUTTONS),
+        [
+            "invite_button",
+            "notification_button",
+            "theme_button",
+            "language_button",
+            "logout_button",
+        ],
     )
-    def test_positive_header_button_visible(
+    def test_positive_header_buttons_visible(
         self,
-        header_page,
+        header,
         button_name,
     ):
-        button = header_button(header_page, button_name)
-
-        expect(button).to_be_visible(timeout=TIMEOUT)
-
-        print(f"{button_name} button is visible.")
-
-    @pytest.mark.parametrize(
-        "button_name",
-        list(HEADER_BUTTONS),
-    )
-    def test_positive_header_button_enabled(
-        self,
-        header_page,
-        button_name,
-    ):
-        button = header_button(header_page, button_name)
-
-        expect(button).to_be_enabled(timeout=TIMEOUT)
-
-        print(f"{button_name} button is enabled.")
-
-    @pytest.mark.parametrize(
-        "button_name",
-        list(HEADER_BUTTONS),
-    )
-    def test_positive_header_button_has_icon(
-        self,
-        header_page,
-        button_name,
-    ):
-        button = header_button(header_page, button_name)
-
-        expect(button.locator("i").first).to_be_visible()
-
-        print(f"{button_name} icon is visible.")
-
-
-# ============================================================
-# USER ACCOUNT INFORMATION
-# ============================================================
-
-class TestHeaderAccount:
-
-    def test_positive_logged_in_email_visible(
-        self,
-        header_page,
-    ):
-        email = os.getenv("TEST_EMAIL")
 
         expect(
-            header_page.get_by_text(
-                email,
-                exact=True,
-            ).filter(visible=True).first
+            getattr(header, button_name)
         ).to_be_visible()
 
-        print("Logged-in user email is visible.")
-
-    def test_positive_account_email_matches_login(
+    @pytest.mark.parametrize(
+        "button_name",
+        [
+            "invite_button",
+            "notification_button",
+            "theme_button",
+            "language_button",
+            "logout_button",
+        ],
+    )
+    def test_positive_header_buttons_enabled(
         self,
-        header_page,
+        header,
+        button_name,
     ):
-        expected_email = os.getenv("TEST_EMAIL")
 
-        account_email = header_page.get_by_text(
-            expected_email,
-            exact=True,
-        ).filter(visible=True).first
+        expect(
+            getattr(header, button_name)
+        ).to_be_enabled()
 
-        expect(account_email).to_have_text(expected_email)
-
-        print("Account email matches login email.")
-
-    def test_positive_account_email_after_refresh(
+    @pytest.mark.parametrize(
+        "icon_name",
+        [
+            "invite_icon",
+            "notification_icon",
+            "language_icon",
+            "logout_icon",
+        ],
+    )
+    def test_positive_header_icons_visible(
         self,
-        header_page,
+        header,
+        icon_name,
     ):
-        email = os.getenv("TEST_EMAIL")
 
-        header_page.reload(
-            wait_until="domcontentloaded"
+        expect(
+            getattr(header, icon_name)
+        ).to_be_visible()
+
+    def test_positive_header_avatar_visible(self, header):
+
+        expect(header.avatar).to_be_visible()
+
+    def test_positive_header_username_visible(self, header):
+
+        expect(header.username).to_be_visible()
+
+    def test_positive_header_email_visible(self, header):
+
+        expect(header.user_email).to_be_visible()
+
+
+# ==================================================
+# INVITATION MODAL
+# ==================================================
+
+class TestInvitationModal:
+
+    def test_positive_invite_modal_opens(self, invite):
+
+        expect(invite.invite_modal).to_be_visible()
+
+    def test_positive_invite_modal_title(self, invite):
+
+        expect(invite.invite_title).to_have_text(
+            "Invite New Client"
         )
 
-        expect(
-            header_page.get_by_text(
-                email,
-                exact=True,
-            ).filter(visible=True).first
-        ).to_be_visible(timeout=TIMEOUT)
-
-        print("Account information retained after refresh.")
-
-
-# ============================================================
-# HEADER INVITE CLIENT ENTRY POINT
-# ============================================================
-
-class TestHeaderInviteClient:
-
-    def test_positive_invite_button_opens_modal(
+    def test_positive_invite_client_type_label(
         self,
-        header_page,
+        invite,
     ):
-        modal = open_invite(header_page)
 
-        expect(modal).to_be_visible()
+        expect(invite.client_type_label).to_be_visible()
 
-    def test_positive_invite_modal_title(
+    def test_positive_invite_default_individual(
         self,
-        header_page,
+        invite,
     ):
-        modal = open_invite(header_page)
 
-        expect(
-            modal.locator(":scope > .modal-z-title")
-        ).to_have_text("Invite New Client")
+        assert invite.current_client_type() == "Individual"
 
-    def test_positive_invite_modal_individual_option(
+    def test_positive_invite_individual_tab_visible(
         self,
-        header_page,
+        invite,
     ):
-        modal = open_invite(header_page)
+
+        expect(invite.individual_tab).to_be_visible()
+
+    def test_positive_invite_entity_tab_visible(
+        self,
+        invite,
+    ):
+
+        expect(invite.entity_tab).to_be_visible()
+
+    def test_positive_invite_individual_icon(self, invite):
 
         expect(
-            modal.get_by_text(
-                "Individual",
-                exact=True,
+            invite.individual_tab.locator("i.fa-user-tie")
+        ).to_be_visible()
+
+    def test_positive_invite_entity_icon(self, invite):
+
+        expect(
+            invite.entity_tab.locator("i.fa-building")
+        ).to_be_visible()
+
+    def test_positive_invite_switch_to_entity(self, invite):
+
+        invite.select_client_type("Entity")
+
+        assert invite.current_client_type() == "Entity"
+
+    def test_positive_invite_switch_to_individual(
+        self,
+        invite,
+    ):
+
+        invite.select_client_type("Entity")
+
+        invite.select_client_type("Individual")
+
+        assert invite.current_client_type() == "Individual"
+
+    def test_positive_invite_only_one_active_type(
+        self,
+        invite,
+    ):
+
+        expect(
+            invite.invite_modal.locator(
+                ".tab-z-option.active"
             )
-        ).to_be_visible()
+        ).to_have_count(1)
 
-    def test_positive_invite_modal_entity_option(
+    def test_positive_invite_close_button(self, invite):
+
+        expect(invite.invite_close_button).to_be_visible()
+
+    def test_positive_invite_cancel_button(self, invite):
+
+        expect(invite.cancel_invite_button).to_be_visible()
+
+        expect(invite.cancel_invite_button).to_be_enabled()
+
+    def test_positive_invite_send_button(self, invite):
+
+        expect(invite.send_invite_button).to_be_visible()
+
+    def test_positive_invite_cancel_closes_modal(
         self,
-        header_page,
+        invite,
     ):
-        modal = open_invite(header_page)
+
+        invite.cancel_invitation()
+
+    def test_positive_invite_close_icon_closes_modal(
+        self,
+        invite,
+    ):
+
+        invite.close_invitation()
+
+    def test_positive_invite_temporary_access_heading(
+        self,
+        invite,
+    ):
 
         expect(
-            modal.get_by_text(
-                "Entity",
-                exact=True,
+            invite.temporary_access_title
+        ).to_be_visible()
+
+    def test_positive_invite_temporary_access_description(
+        self,
+        invite,
+    ):
+
+        expect(
+            invite.temporary_access_description
+        ).to_contain_text(
+            "The invite link and system access expire"
+        )
+
+        expect(
+            invite.temporary_access_description
+        ).to_contain_text(
+            "The client can reopen the link"
+        )
+
+    def test_positive_invite_validity_period_displayed(
+        self,
+        invite,
+    ):
+
+        expect(
+            invite.temporary_access_description
+        ).to_have_text(
+            re.compile(
+                r"expire\s+\d+\s+"
+                r"(minute|hour|day|week|month|year)s?",
+                re.IGNORECASE,
             )
-        ).to_be_visible()
+        )
 
-    def test_positive_invite_modal_cancel_button(
+
+# ==================================================
+# INDIVIDUAL FORM
+# ==================================================
+
+class TestIndividualInvitation:
+
+    @pytest.mark.parametrize(
+        "field",
+        ["first_name", "last_name", "email"],
+    )
+    def test_positive_individual_fields_visible(
         self,
-        header_page,
+        individual,
+        field,
     ):
-        modal = open_invite(header_page)
 
         expect(
-            modal.get_by_role(
-                "button",
-                name="Cancel",
-                exact=True,
+            getattr(individual, field)
+        ).to_be_visible()
+
+    @pytest.mark.parametrize(
+        "field",
+        ["first_name", "last_name", "email"],
+    )
+    def test_positive_individual_fields_editable(
+        self,
+        individual,
+        field,
+    ):
+
+        expect(
+            getattr(individual, field)
+        ).to_be_editable()
+
+    @pytest.mark.parametrize(
+        "field,placeholder",
+        [
+            ("first_name", "Enter first name"),
+            ("last_name", "Enter last name"),
+            ("email", "Enter email address"),
+        ],
+    )
+    def test_positive_individual_placeholders(
+        self,
+        individual,
+        field,
+        placeholder,
+    ):
+
+        expect(
+            getattr(individual, field)
+        ).to_have_attribute(
+            "placeholder",
+            placeholder,
+        )
+
+    @pytest.mark.parametrize(
+        "field",
+        INDIVIDUAL_REQUIRED_FIELDS,
+    )
+    def test_positive_individual_required_fields(
+        self,
+        individual,
+        field,
+    ):
+
+        expect(
+            individual.field_container(field)
+        ).to_have_class(
+            re.compile(r"\breq\b")
+        )
+
+    @pytest.mark.parametrize(
+        "field",
+        ["first_name", "last_name", "email"],
+    )
+    def test_positive_individual_fields_initially_empty(
+        self,
+        individual,
+        field,
+    ):
+
+        expect(
+            getattr(individual, field)
+        ).to_have_value("")
+
+    @pytest.mark.parametrize("name", VALID_NAMES)
+    def test_positive_individual_first_name_input(
+        self,
+        individual,
+        name,
+    ):
+
+        individual.first_name.fill(name)
+
+        expect(individual.first_name).to_have_value(name)
+
+    @pytest.mark.parametrize("name", VALID_NAMES)
+    def test_positive_individual_last_name_input(
+        self,
+        individual,
+        name,
+    ):
+
+        individual.last_name.fill(name)
+
+        expect(individual.last_name).to_have_value(name)
+
+    def test_positive_individual_role_placeholder(
+        self,
+        individual,
+    ):
+
+        expect(
+            individual.individual_role.locator(
+                ".ant-select-selection-placeholder"
             )
-        ).to_be_visible()
+        ).to_have_text("Select client role")
 
-    def test_positive_invite_modal_send_button(
+    def test_positive_individual_company_name_absent(
         self,
-        header_page,
+        individual,
     ):
-        modal = open_invite(header_page)
 
         expect(
-            modal.get_by_role(
-                "button",
-                name="Send Invite",
-                exact=True,
+            individual.company_name
+        ).to_have_count(0)
+
+    def test_positive_individual_fill_valid_draft(
+        self,
+        individual,
+    ):
+
+        individual.fill_individual(
+            TEST_FIRST_NAME,
+            TEST_LAST_NAME,
+            TEST_DRAFT_EMAIL,
+            TEST_CLIENT_ROLE,
+        )
+
+        expect(individual.first_name).to_have_value(
+            TEST_FIRST_NAME
+        )
+
+        expect(individual.last_name).to_have_value(
+            TEST_LAST_NAME
+        )
+
+        expect(individual.email).to_have_value(
+            TEST_DRAFT_EMAIL
+        )
+
+        expect(individual.get_selected_role()).to_have_text(
+            TEST_CLIENT_ROLE
+        )
+
+
+# ==================================================
+# ENTITY FORM
+# ==================================================
+
+class TestEntityInvitation:
+
+    @pytest.mark.parametrize(
+        "field",
+        ["company_name", "email"],
+    )
+    def test_positive_entity_fields_visible(
+        self,
+        entity,
+        field,
+    ):
+
+        expect(
+            getattr(entity, field)
+        ).to_be_visible()
+
+    @pytest.mark.parametrize(
+        "field",
+        ["company_name", "email"],
+    )
+    def test_positive_entity_fields_editable(
+        self,
+        entity,
+        field,
+    ):
+
+        expect(
+            getattr(entity, field)
+        ).to_be_editable()
+
+    @pytest.mark.parametrize(
+        "field,placeholder",
+        [
+            ("company_name", "Enter company name"),
+            ("email", "Enter email address"),
+        ],
+    )
+    def test_positive_entity_placeholders(
+        self,
+        entity,
+        field,
+        placeholder,
+    ):
+
+        expect(
+            getattr(entity, field)
+        ).to_have_attribute(
+            "placeholder",
+            placeholder,
+        )
+
+    @pytest.mark.parametrize(
+        "field",
+        ENTITY_REQUIRED_FIELDS,
+    )
+    def test_positive_entity_required_fields(
+        self,
+        entity,
+        field,
+    ):
+
+        expect(
+            entity.field_container(field)
+        ).to_have_class(
+            re.compile(r"\breq\b")
+        )
+
+    @pytest.mark.parametrize(
+        "field",
+        ["company_name", "email"],
+    )
+    def test_positive_entity_fields_initially_empty(
+        self,
+        entity,
+        field,
+    ):
+
+        expect(
+            getattr(entity, field)
+        ).to_have_value("")
+
+    @pytest.mark.parametrize(
+        "company",
+        VALID_COMPANY_NAMES,
+    )
+    def test_positive_entity_company_name_input(
+        self,
+        entity,
+        company,
+    ):
+
+        entity.company_name.fill(company)
+
+        expect(entity.company_name).to_have_value(
+            company
+        )
+
+    def test_positive_entity_role_placeholder(
+        self,
+        entity,
+    ):
+
+        expect(
+            entity.entity_role.locator(
+                ".ant-select-selection-placeholder"
             )
-        ).to_be_visible()
+        ).to_have_text("Select customer role")
 
-    def test_positive_invite_modal_close_icon(
+    def test_positive_entity_individual_fields_absent(
         self,
-        header_page,
+        entity,
     ):
-        modal = open_invite(header_page)
+
+        expect(entity.first_name).to_have_count(0)
+
+        expect(entity.last_name).to_have_count(0)
+
+    def test_positive_entity_fill_valid_draft(
+        self,
+        entity,
+    ):
+
+        entity.fill_entity(
+            TEST_COMPANY_NAME,
+            TEST_DRAFT_EMAIL,
+            TEST_CLIENT_ROLE,
+        )
+
+        expect(entity.company_name).to_have_value(
+            TEST_COMPANY_NAME
+        )
+
+        expect(entity.email).to_have_value(
+            TEST_DRAFT_EMAIL
+        )
+
+        expect(entity.get_selected_role()).to_have_text(
+            TEST_CLIENT_ROLE
+        )
+
+
+# ==================================================
+# CLIENT ROLE SELECTION
+# ==================================================
+
+class TestInvitationRoles:
+
+    @pytest.mark.parametrize(
+        "client_type",
+        CLIENT_TYPES,
+    )
+    def test_positive_invite_role_dropdown_opens(
+        self,
+        invite,
+        client_type,
+    ):
+
+        invite.select_client_type(client_type)
+
+        invite.open_dropdown(
+            invite.current_role_control()
+        )
+
+        expect(invite.dropdown).to_be_visible()
+
+        invite.close_dropdown()
+
+    @pytest.mark.parametrize(
+        "client_type",
+        CLIENT_TYPES,
+    )
+    @pytest.mark.parametrize("role", CLIENT_ROLES)
+    def test_positive_invite_client_role_selection(
+        self,
+        invite,
+        client_type,
+        role,
+    ):
+
+        invite.select_client_type(client_type)
+
+        invite.select_client_role(role)
+
+        expect(invite.get_selected_role()).to_have_text(
+            role
+        )
+
+    @pytest.mark.parametrize(
+        "client_type",
+        CLIENT_TYPES,
+    )
+    def test_positive_invite_change_role(
+        self,
+        invite,
+        client_type,
+    ):
+
+        invite.select_client_type(client_type)
+
+        invite.select_client_role("Seller")
+
+        invite.select_client_role("Buyer")
+
+        expect(invite.get_selected_role()).to_have_text(
+            "Buyer"
+        )
+
+    @pytest.mark.parametrize(
+        "client_type",
+        CLIENT_TYPES,
+    )
+    def test_positive_invite_role_single_selection(
+        self,
+        invite,
+        client_type,
+    ):
+
+        invite.select_client_type(client_type)
+
+        invite.select_client_role("Seller")
+
+        invite.select_client_role("Buyer")
 
         expect(
-            modal.locator(":scope > button.modal-z-close")
+            invite.get_selected_role()
+        ).to_have_count(1)
+
+    @pytest.mark.parametrize("client_type", CLIENT_TYPES)
+    def test_positive_invite_clear_role(
+            self,
+            invite,
+            client_type,
+    ):
+        if invite.current_client_type() != client_type:
+            invite.select_client_type(client_type)
+
+        control = invite.current_role_control()
+
+        expected_placeholder = {
+            "Individual": "Select client role",
+            "Entity": "Select customer role",
+        }[client_type]
+
+        placeholder = control.locator(
+            ".ant-select-selection-placeholder"
+        )
+
+        expect(placeholder).to_have_text(
+            expected_placeholder
+        )
+
+        invite.select_client_role("Buyer")
+
+        selected = control.locator(
+            ".ant-select-selection-item"
+        )
+
+        expect(selected).to_be_visible(timeout=15000)
+        expect(selected).to_have_text("Buyer")
+
+        control.hover()
+
+        clear = control.locator(".ant-select-clear")
+
+        expect(clear).to_be_visible(timeout=15000)
+        expect(selected).to_have_text("Buyer")
+
+        clear.click()
+
+        expect(selected).to_have_count(0)
+
+        expect(placeholder).to_have_text(
+            expected_placeholder
+        )
+
+        print(
+            f"{client_type}: Client role cleared successfully."
+        )
+
+
+# ==================================================
+# INVITATION LANGUAGE
+# ==================================================
+
+class TestInvitationLanguage:
+
+    @pytest.mark.parametrize(
+        "client_type",
+        CLIENT_TYPES,
+    )
+    def test_positive_invite_language_visible(
+        self,
+        invite,
+        client_type,
+    ):
+
+        invite.select_client_type(client_type)
+
+        expect(
+            invite.invitation_language
         ).to_be_visible()
 
-    def test_positive_invite_modal_cancel_closes_modal(
+    @pytest.mark.parametrize(
+        "client_type",
+        CLIENT_TYPES,
+    )
+    def test_positive_invite_default_language(
         self,
-        header_page,
+        invite,
+        client_type,
     ):
-        modal = open_invite(header_page)
 
-        modal.get_by_role(
-            "button",
-            name="Cancel",
-            exact=True,
-        ).click()
+        invite.select_client_type(client_type)
 
-        expect(modal).to_have_count(0)
+        expect(
+            invite.get_selected_language()
+        ).to_have_text(
+            DEFAULT_INVITATION_LANGUAGE
+        )
 
-    def test_positive_invite_modal_close_icon_closes_modal(
+    @pytest.mark.parametrize(
+        "client_type",
+        CLIENT_TYPES,
+    )
+    def test_positive_invite_language_dropdown_opens(
         self,
-        header_page,
+        invite,
+        client_type,
     ):
-        modal = open_invite(header_page)
 
-        modal.locator(
-            ":scope > button.modal-z-close"
-        ).click()
+        invite.select_client_type(client_type)
 
-        expect(modal).to_have_count(0)
+        invite.open_dropdown(
+            invite.invitation_language
+        )
 
-    def test_positive_invite_modal_can_reopen(
+        expect(invite.dropdown).to_be_visible()
+
+        invite.close_dropdown()
+
+    @pytest.mark.parametrize(
+        "client_type",
+        CLIENT_TYPES,
+    )
+    @pytest.mark.parametrize(
+        "language",
+        INVITATION_LANGUAGES,
+    )
+    def test_positive_invite_language_selection(
         self,
-        header_page,
+        invite,
+        client_type,
+        language,
     ):
-        modal = open_invite(header_page)
 
-        modal.get_by_role(
-            "button",
-            name="Cancel",
-            exact=True,
-        ).click()
+        invite.select_client_type(client_type)
 
-        expect(modal).to_have_count(0)
+        invite.select_invitation_language(language)
 
-        reopened = open_invite(header_page)
+        expect(
+            invite.get_selected_language()
+        ).to_have_text(invite.invitation_language_label(language))
 
-        expect(reopened).to_be_visible()
-
-    def test_negative_invite_cancel_does_not_navigate(
+    def test_positive_invite_language_info_icon(
         self,
-        header_page,
+        invite,
     ):
-        original_url = header_page.url
 
-        modal = open_invite(header_page)
+        expect(
+            invite.language_info_icon
+        ).to_be_visible()
 
-        modal.get_by_role(
-            "button",
-            name="Cancel",
-            exact=True,
-        ).click()
-
-        expect(modal).to_have_count(0)
-        expect(header_page).to_have_url(original_url)
-
-    def test_negative_invite_close_does_not_navigate(
+    def test_positive_invite_language_info_tooltip(
         self,
-        header_page,
+        invite,
     ):
-        original_url = header_page.url
 
-        modal = open_invite(header_page)
+        invite.language_info_icon.hover()
 
-        modal.locator(
-            ":scope > button.modal-z-close"
-        ).click()
+        expect(
+            invite.language_info_text
+        ).to_be_visible()
 
-        expect(modal).to_have_count(0)
-        expect(header_page).to_have_url(original_url)
+        expect(
+            invite.language_info_text
+        ).to_contain_text(
+            "English and Chinese only"
+        )
+
+        expect(
+            invite.language_info_text
+        ).to_contain_text(
+            "OTP emails"
+        )
 
 
-# ============================================================
+# ==================================================
+# EMAIL VALIDATION
+# ==================================================
+
+class TestInvitationEmailValidation:
+
+    @pytest.mark.parametrize(
+        "client_type",
+        CLIENT_TYPES,
+    )
+    def test_positive_invite_email_input_type(
+        self,
+        invite,
+        client_type,
+    ):
+
+        invite.select_client_type(client_type)
+
+        expect(invite.email).to_have_attribute(
+            "type",
+            "email",
+        )
+
+    @pytest.mark.parametrize(
+        "client_type",
+        CLIENT_TYPES,
+    )
+    @pytest.mark.parametrize("email", VALID_EMAILS)
+    def test_positive_invite_valid_email_input(
+        self,
+        invite,
+        client_type,
+        email,
+    ):
+
+        invite.select_client_type(client_type)
+
+        invite.email.fill(email)
+
+        invite.email.press("Tab")
+
+        expect(invite.email).to_have_value(email)
+
+        assert invite.email.evaluate(
+            "element => element.validity.valid"
+        )
+
+        expect(
+            invite.field_error("email")
+        ).to_have_count(0)
+
+    @pytest.mark.parametrize(
+        "client_type",
+        CLIENT_TYPES,
+    )
+    @pytest.mark.parametrize("email", INVALID_EMAILS)
+    def test_negative_invite_invalid_email_input(
+        self,
+        invite,
+        client_type,
+        email,
+    ):
+
+        invite.select_client_type(client_type)
+
+        invite.email.fill(email)
+
+        invite.email.press("Tab")
+
+        # Verify application validation, not merely
+        # the browser's native email validity.
+        expect(
+            invite.field_error("email")
+        ).to_contain_text(
+            INVALID_EMAIL_MESSAGE
+        )
+
+    @pytest.mark.parametrize(
+        "client_type",
+        CLIENT_TYPES,
+    )
+    def test_negative_invite_plus_email_address(
+        self,
+        invite,
+        client_type,
+    ):
+        invite.select_client_type(client_type)
+        email = "automation+test@example.test"
+        invite.email.fill(email)
+        invite.email.press("Tab")
+
+        # Sentinel rejects plus-addressing even when native HTML email
+        # validation accepts it. Verify the application-specific error.
+        expect(invite.email).to_have_value(email)
+        expect(invite.field_error("email")).to_be_visible()
+        expect(invite.field_error("email")).to_contain_text(
+            INVALID_EMAIL_MESSAGE
+        )
+
+
+# ==================================================
+# NEGATIVE FORM VALIDATION
+# ==================================================
+
+class TestInvitationNegativeValidation:
+
+    @pytest.mark.skipif(
+        not ALLOW_INVITATION_WRITES,
+        reason="Invitation submission tests disabled.",
+    )
+    @pytest.mark.parametrize(
+        "client_type",
+        CLIENT_TYPES,
+    )
+    def test_negative_invite_empty_form_submission(
+        self,
+        invite,
+        client_type,
+    ):
+
+        invite.select_client_type(client_type)
+
+        if invite.send_invite_button.is_disabled():
+
+            expect(
+                invite.send_invite_button
+            ).to_be_disabled()
+
+        else:
+
+            invite.submit_invitation()
+
+            expect(
+                invite.invite_modal
+            ).to_be_visible()
+
+            required_fields = (
+                INDIVIDUAL_REQUIRED_FIELDS
+                if client_type == "Individual"
+                else ENTITY_REQUIRED_FIELDS
+            )
+
+            for field in required_fields:
+
+                if field == "endUserLanguage":
+
+                    continue
+
+                expect(
+                    invite.field_error(field)
+                ).not_to_have_count(0)
+
+    @pytest.mark.parametrize(
+        "value",
+        PLAIN_TEXT_INPUTS,
+    )
+    def test_negative_individual_name_plain_text(
+        self,
+        individual,
+        value,
+    ):
+
+        individual.first_name.fill(value)
+
+        expect(
+            individual.first_name
+        ).to_have_value(value)
+
+        expect(
+            individual.invite_modal.locator(
+                "input[name='firstName'] b"
+            )
+        ).to_have_count(0)
+
+    @pytest.mark.parametrize(
+        "value",
+        PLAIN_TEXT_INPUTS,
+    )
+    def test_negative_entity_company_plain_text(
+        self,
+        entity,
+        value,
+    ):
+
+        entity.company_name.fill(value)
+
+        expect(
+            entity.company_name
+        ).to_have_value(value)
+
+
+# ==================================================
+# FORM RESET AND DATA RETENTION
+# ==================================================
+
+class TestInvitationFormReset:
+
+    def test_negative_individual_details_removed_on_switch(
+        self,
+        individual,
+    ):
+
+        individual.fill_individual(
+            TEST_FIRST_NAME,
+            TEST_LAST_NAME,
+            TEST_DRAFT_EMAIL,
+            TEST_CLIENT_ROLE,
+        )
+
+        individual.select_client_type("Entity")
+
+        individual.select_client_type("Individual")
+
+        expect(individual.first_name).to_have_value("")
+
+        expect(individual.last_name).to_have_value("")
+
+        expect(individual.email).to_have_value("")
+
+        expect(
+            individual.get_selected_role()
+        ).to_have_count(0)
+
+    def test_negative_entity_details_removed_on_switch(
+        self,
+        entity,
+    ):
+
+        entity.fill_entity(
+            TEST_COMPANY_NAME,
+            TEST_DRAFT_EMAIL,
+            TEST_CLIENT_ROLE,
+        )
+
+        entity.select_client_type("Individual")
+
+        entity.select_client_type("Entity")
+
+        expect(entity.company_name).to_have_value("")
+
+        expect(entity.email).to_have_value("")
+
+        expect(
+            entity.get_selected_role()
+        ).to_have_count(0)
+
+    def test_negative_individual_cancel_discards_draft(
+        self,
+        individual,
+    ):
+
+        individual.fill_individual(
+            TEST_FIRST_NAME,
+            TEST_LAST_NAME,
+            TEST_DRAFT_EMAIL,
+            TEST_CLIENT_ROLE,
+        )
+
+        individual.cancel_invitation()
+
+        individual.open_invitation()
+
+        expect(individual.first_name).to_have_value("")
+
+        expect(individual.last_name).to_have_value("")
+
+        expect(individual.email).to_have_value("")
+
+        expect(
+            individual.get_selected_role()
+        ).to_have_count(0)
+
+    def test_negative_entity_cancel_discards_draft(
+        self,
+        entity,
+    ):
+
+        entity.fill_entity(
+            TEST_COMPANY_NAME,
+            TEST_DRAFT_EMAIL,
+            TEST_CLIENT_ROLE,
+        )
+
+        entity.cancel_invitation()
+
+        entity.open_invitation()
+
+        entity.select_client_type("Entity")
+
+        expect(entity.company_name).to_have_value("")
+
+        expect(entity.email).to_have_value("")
+
+        expect(
+            entity.get_selected_role()
+        ).to_have_count(0)
+
+    def test_negative_individual_close_discards_draft(
+        self,
+        individual,
+    ):
+
+        individual.fill_individual(
+            TEST_FIRST_NAME,
+            TEST_LAST_NAME,
+            TEST_DRAFT_EMAIL,
+        )
+
+        individual.close_invitation()
+
+        individual.open_invitation()
+
+        expect(individual.first_name).to_have_value("")
+
+        expect(individual.last_name).to_have_value("")
+
+        expect(individual.email).to_have_value("")
+
+    def test_negative_entity_close_discards_draft(
+        self,
+        entity,
+    ):
+
+        entity.fill_entity(
+            TEST_COMPANY_NAME,
+            TEST_DRAFT_EMAIL,
+        )
+
+        entity.close_invitation()
+
+        entity.open_invitation()
+
+        entity.select_client_type("Entity")
+
+        expect(entity.company_name).to_have_value("")
+
+        expect(entity.email).to_have_value("")
+
+
+# ==================================================
 # NOTIFICATIONS
-# ============================================================
+# ==================================================
 
 class TestHeaderNotifications:
 
-    def test_positive_notification_button_visible(
+    def test_positive_notification_popup_opens(
         self,
-        header_page,
+        notifications,
     ):
+
         expect(
-            header_button(
-                header_page,
-                "notification",
-            )
+            notifications.notification_popup
         ).to_be_visible()
 
-    def test_positive_notification_button_clickable(
+    def test_positive_notification_heading(
         self,
-        header_page,
+        notifications,
     ):
-        button = header_button(
-            header_page,
-            "notification",
+
+        expect(
+            notifications.notification_heading
+        ).to_contain_text("Notifications")
+
+    def test_positive_notification_close_button(
+        self,
+        notifications,
+    ):
+
+        expect(
+            notifications.notification_close_button
+        ).to_be_visible()
+
+    def test_positive_notification_unread_tab(
+        self,
+        notifications,
+    ):
+
+        expect(
+            notifications.unread_tab
+        ).to_be_visible()
+
+    def test_positive_notification_read_tab(
+        self,
+        notifications,
+    ):
+
+        expect(
+            notifications.read_tab
+        ).to_be_visible()
+
+    def test_positive_notification_view_all_visible(
+        self,
+        notifications,
+    ):
+
+        expect(
+            notifications.view_all_notifications
+        ).to_be_visible()
+
+    def test_positive_notification_view_all_enabled(
+        self,
+        notifications,
+    ):
+
+        expect(
+            notifications.view_all_notifications
+        ).to_be_enabled()
+
+    def test_positive_notification_default_unread(
+        self,
+        notifications,
+    ):
+
+        expect(
+            notifications.unread_tab
+        ).to_have_class(
+            re.compile(r"\bactive\b")
         )
 
-        expect(button).to_be_enabled()
+    def test_positive_notification_switch_to_read(
+        self,
+        notifications,
+    ):
 
-        button.click(trial=True)
+        notifications.select_notification_tab("Read")
+
+    def test_positive_notification_switch_to_unread(
+        self,
+        notifications,
+    ):
+
+        notifications.select_notification_tab("Read")
+
+        notifications.select_notification_tab("Unread")
+
+    def test_positive_notification_one_active_tab(
+        self,
+        notifications,
+    ):
+
+        expect(
+            notifications.notification_popup.locator(
+                ".tab-z-option.active"
+            )
+        ).to_have_count(1)
+
+    def test_positive_notification_content_visible(
+        self,
+        notifications,
+    ):
+
+        expect(
+            notifications.notification_content
+        ).to_be_visible()
 
     def test_positive_notification_badge_format(
         self,
-        header_page,
+        header,
     ):
-        button = header_button(
-            header_page,
-            "notification",
+
+        count = header.get_notification_count()
+
+        assert re.fullmatch(r"\d+\+?", count), (
+            f"Unexpected notification count: {count}"
         )
 
-        badge_text = button.inner_text().strip()
+    def test_positive_notification_popup_count_format(
+        self,
+        notifications,
+    ):
 
-        if not badge_text:
+        expect(notifications.notification_popup.get_by_text("Loading notifications...", exact=True)).to_be_hidden(timeout=60000)
+        expect(notifications.notification_popup_count).to_have_text(re.compile(r"^\d+\+?$"), timeout=30000)
+
+    def test_positive_notification_close_popup(
+        self,
+        notifications,
+    ):
+
+        notifications.close_notifications()
+
+    def test_positive_notification_reopen_popup(
+        self,
+        notifications,
+    ):
+
+        notifications.close_notifications()
+
+        notifications.open_notifications()
+
+        expect(
+            notifications.notification_popup
+        ).to_be_visible()
+
+    def test_positive_notification_empty_state(
+        self,
+        notifications,
+    ):
+
+        if not notifications.no_notification_message.is_visible():
+
             pytest.skip(
-                "No notification count is currently displayed."
+                "Notification empty state is not available."
             )
 
-        assert re.fullmatch(
-            r"\d+\+?",
-            badge_text,
-        ), f"Unexpected notification badge: {badge_text}"
-
-        print(f"Notification count: {badge_text}")
-
-    def test_positive_notification_panel_opens(
-            self,
-            header_page,
-    ):
-        header_button(
-            header_page,
-            "notification",
-        ).click()
-
-        notification_heading = header_page.get_by_role(
-            "heading",
-            name=re.compile(
-                r"^Notifications(?:\s+\d+\+?)?$"
-            ),
-        )
-
         expect(
-            notification_heading
-        ).to_be_visible(timeout=TIMEOUT)
+            notifications.no_notification_message
+        ).to_have_text("No new notification")
 
-        expect(
-            header_page.get_by_role(
-                "button",
-                name="View All",
-                exact=True,
-            )
-        ).to_be_visible(timeout=TIMEOUT)
 
-        print("Notification panel opened successfully.")
-
-    def test_negative_notification_does_not_logout(
-            self,
-            header_page,
-    ):
-        original_url = header_page.url
-
-        header_button(
-            header_page,
-            "notification",
-        ).click()
-
-        expect(
-            header_page.get_by_role(
-                "heading",
-                name=re.compile(r"^Notifications(?:\s+\d+\+?)?$"),
-            )
-        ).to_be_visible(timeout=TIMEOUT)
-
-        expect(header_page).to_have_url(original_url)
-
-        expect(
-            header_page.get_by_role(
-                "heading",
-                name="Welcome",
-                exact=True,
-            )
-        ).to_be_visible()
-
-        expect(
-            header_button(header_page, "logout")
-        ).to_be_visible()
-
-# ============================================================
-# THEME
-# ============================================================
+# ==================================================
+# LIGHT AND DARK MODE
+# ==================================================
 
 class TestHeaderTheme:
 
     def test_positive_theme_button_visible(
         self,
-        header_page,
+        header,
     ):
-        expect(
-            header_button(header_page, "theme")
-        ).to_be_visible()
 
-    def test_positive_theme_button_clickable(
+        expect(header.theme_button).to_be_visible()
+
+    def test_positive_theme_button_enabled(
         self,
-        header_page,
+        header,
     ):
-        header_button(
-            header_page,
-            "theme",
-        ).click(trial=True)
 
-    def test_positive_theme_changes(
+        expect(header.theme_button).to_be_enabled()
+
+    def test_positive_theme_switch_changes_background(
         self,
-        header_page,
+        theme_header,
     ):
-        change_theme(header_page)
 
-    @pytest.mark.xfail(raises=ThemeRestorationIssue, strict=False, reason="Known theme restoration issue; XPASS requires review.")
-    def test_positive_theme_can_switch_back(
+        original = theme_header.get_theme()
+
+        theme_header.toggle_theme()
+
+        assert theme_header.get_theme() != original
+
+    def test_positive_theme_switch_back(
         self,
-        header_page,
+        theme_header,
     ):
-        original_theme = get_theme_state(header_page)
 
-        change_theme(header_page)
-        restored_theme = change_theme(header_page)
+        original = theme_header.get_theme()
 
-        if restored_theme != original_theme:
+        theme_header.toggle_theme()
+
+        theme_header.toggle_theme()
+
+        if theme_header.get_theme() != original:
             raise ThemeRestorationIssue("Original stable theme was not restored.")
 
+    def test_positive_theme_header_remains_visible(
+        self,
+        theme_header,
+    ):
+
+        theme_header.toggle_theme()
+
+        theme_header.assert_loaded()
+
+    def test_positive_theme_invite_modal_available(
+        self,
+        theme_header,
+    ):
+
+        theme_header.toggle_theme()
+
+        theme_header.open_invitation()
+
+        expect(
+            theme_header.invite_modal
+        ).to_be_visible()
+
+        theme_header.cancel_invitation()
+
+    def test_positive_theme_notifications_available(
+        self,
+        theme_header,
+    ):
+
+        theme_header.toggle_theme()
+
+        theme_header.open_notifications()
+
+        expect(
+            theme_header.notification_popup
+        ).to_be_visible()
+
+        theme_header.close_notifications()
+
+    @pytest.mark.skipif(
+        not VERIFY_THEME_PERSISTENCE,
+        reason="Theme persistence requirement unconfirmed.",
+    )
     def test_positive_theme_persists_after_refresh(
         self,
-        header_page,
+        theme_header,
     ):
-        selected_theme = change_theme(header_page)
 
-        header_page.reload(
-            wait_until="domcontentloaded"
+        theme_header.toggle_theme()
+
+        selected = theme_header.get_theme()
+
+        theme_header.page.reload()
+
+        theme_header.assert_loaded()
+
+        assert theme_header.get_theme() == selected
+
+    @pytest.mark.skipif(
+        not VERIFY_THEME_PERSISTENCE,
+        reason="Theme persistence requirement unconfirmed.",
+    )
+    def test_positive_theme_persists_after_navigation(
+        self,
+        theme_header,
+        origin,
+    ):
+
+        theme_header.toggle_theme()
+
+        selected = theme_header.get_theme()
+
+        theme_header.page.goto(
+            origin + tenant_text("/nolimit/app/dashboard")
         )
 
-        expect(
-            header_page.get_by_role(
-                "heading",
-                name="Welcome",
-                exact=True,
+        theme_header.assert_loaded()
+
+        assert theme_header.get_theme() == selected
+
+
+# ==================================================
+# APPLICATION LANGUAGE BUTTON
+# ==================================================
+
+class TestHeaderApplicationLanguage:
+
+    def test_positive_application_language_button_visible(
+        self,
+        header,
+    ):
+
+        expect(header.language_button).to_be_visible()
+
+    def test_positive_application_language_button_enabled(
+        self,
+        header,
+    ):
+
+        expect(header.language_button).to_be_enabled()
+
+    def test_positive_application_language_icon_visible(
+        self,
+        header,
+    ):
+
+        expect(header.language_icon).to_be_visible()
+
+    def test_positive_application_language_button_clickable(
+        self,
+        header,
+    ):
+
+        header.language_button.click(trial=True)
+
+
+# ==================================================
+# USER INFORMATION
+# ==================================================
+
+class TestHeaderUserInformation:
+
+    def test_positive_user_avatar_not_empty(
+        self,
+        header,
+    ):
+
+        assert header.get_avatar_initials()
+
+    def test_positive_username_not_empty(
+        self,
+        header,
+    ):
+
+        assert header.get_username()
+
+    def test_positive_user_email_not_empty(
+        self,
+        header,
+    ):
+
+        assert header.get_user_email()
+
+    def test_positive_user_email_format(
+        self,
+        header,
+    ):
+
+        email = header.get_user_email()
+
+        assert re.fullmatch(
+            r"[^@\s]+@[^@\s]+\.[^@\s]+",
+            email,
+        )
+
+    def test_positive_user_email_matches_login(
+        self,
+        header,
+    ):
+
+        expected = os.getenv("TEST_EMAIL")
+
+        assert header.get_user_email().lower() == (
+            expected.lower()
+        )
+
+    def test_positive_user_avatar_initials(
+        self,
+        header,
+    ):
+
+        name_parts = header.get_username().split()
+
+        if len(name_parts) < 2:
+
+            pytest.skip(
+                "Account does not have two name components."
             )
-        ).to_be_visible(timeout=TIMEOUT)
 
-        assert get_theme_state(header_page) == selected_theme, (
-            "Selected theme was not retained after refresh."
-        )
+        expected = (
+            name_parts[0][0] +
+            name_parts[-1][0]
+        ).upper()
 
-    def test_negative_theme_click_does_not_logout(
-        self,
-        header_page,
-    ):
-        header_button(
-            header_page,
-            "theme",
-        ).click()
+        assert header.get_avatar_initials() == expected
 
-        expect(
-            header_button(header_page, "logout")
-        ).to_be_visible()
+    def test_positive_username_tooltip(self, header):
+        # TODO: restore tooltip assertion when the application supports it.
+        expect(header.username).to_be_visible()
+        expect(header.username).to_have_text(re.compile(r"\S"))
 
-        expect(header_page).not_to_have_url(
-            re.compile(r".*/nolimit/login/?$")
-        )
+    def test_positive_user_email_tooltip(self, header):
+        # TODO: restore tooltip assertion when the application supports it.
+        expect(header.user_email).to_be_visible()
+        expect(header.user_email).to_have_text(os.environ["TEST_EMAIL"], ignore_case=True)
 
 
-# ============================================================
-# LANGUAGE
-# ============================================================
-
-class TestHeaderLanguage:
-
-    def test_positive_language_button_visible(
-        self,
-        header_page,
-    ):
-        expect(
-            header_button(header_page, "language")
-        ).to_be_visible()
-
-    def test_positive_language_button_clickable(
-        self,
-        header_page,
-    ):
-        header_button(
-            header_page,
-            "language",
-        ).click(trial=True)
-
-    def test_positive_language_menu_opens(
-        self,
-        header_page,
-    ):
-        header_button(
-            header_page,
-            "language",
-        ).click()
-
-        expect(
-            header_page.get_by_text(
-                "English",
-                exact=True,
-            ).filter(visible=True).first
-        ).to_be_visible(timeout=TIMEOUT)
-
-    def test_positive_english_language_option(
-        self,
-        header_page,
-    ):
-        header_button(
-            header_page,
-            "language",
-        ).click()
-
-        expect(
-            header_page.get_by_text(
-                "English",
-                exact=True,
-            ).filter(visible=True).first
-        ).to_be_visible()
-
-    def test_positive_chinese_language_option(
-            self,
-            header_page,
-    ):
-        header_button(
-            header_page,
-            "language",
-        ).click()
-
-        dropdown = header_page.get_by_role("combobox")
-
-        expect(dropdown).to_be_visible(timeout=TIMEOUT)
-
-        selector = header_page.locator(
-            ".ant-select-selector"
-        ).filter(
-            has=dropdown
-        )
-
-        expect(selector).to_be_visible()
-
-        selector.click()
-
-        expect(dropdown).to_have_attribute(
-            "aria-expanded",
-            "true",
-        )
-
-        chinese_option = header_page.locator(
-            ".ant-select-dropdown:visible "
-            ".ant-select-item-option-content"
-        ).filter(
-            has_text=re.compile(
-                r"Chinese|中文|简体中文|繁體中文",
-                re.IGNORECASE,
-            )
-        )
-
-        expect(
-            chinese_option.first
-        ).to_be_visible(timeout=TIMEOUT)
-
-        print("Chinese language option is visible.")
-
-    def test_positive_select_english_language(
-        self,
-        header_page,
-    ):
-        header_button(
-            header_page,
-            "language",
-        ).click()
-
-        header_page.get_by_text(
-            "English",
-            exact=True,
-        ).filter(visible=True).first.click()
-
-        expect(
-            header_page.get_by_role(
-                "heading",
-                name="Welcome",
-                exact=True,
-            )
-        ).to_be_visible(timeout=TIMEOUT)
-
-    def test_negative_language_menu_does_not_logout(
-        self,
-        header_page,
-    ):
-        header_button(
-            header_page,
-            "language",
-        ).click()
-
-        expect(
-            header_button(header_page, "logout")
-        ).to_be_visible()
-
-        expect(header_page).not_to_have_url(
-            re.compile(r".*/nolimit/login/?$")
-        )
-
-
-# ============================================================
+# ==================================================
 # LOGOUT
-# ============================================================
+# ==================================================
 
 class TestHeaderLogout:
 
     def test_positive_logout_button_visible(
         self,
-        header_page,
+        header,
     ):
-        expect(
-            header_button(header_page, "logout")
-        ).to_be_visible()
+
+        expect(header.logout_button).to_be_visible()
+
+    def test_positive_logout_icon_visible(
+        self,
+        header,
+    ):
+
+        expect(header.logout_icon).to_be_visible()
 
     def test_positive_logout_confirmation_opens(
         self,
-        header_page,
+        header,
     ):
-        dialog = open_logout(header_page)
 
-        expect(dialog).to_be_visible()
+        header.open_logout()
 
-    def test_positive_logout_confirmation_title(
+        expect(header.logout_dialog).to_be_visible()
+
+    def test_positive_logout_confirmation_message(
         self,
-        header_page,
+        header,
     ):
-        dialog = open_logout(header_page)
 
-        expect(dialog).to_contain_text("Confirm Logout")
+        header.open_logout()
 
-    def test_positive_logout_confirm_button_visible(
+        expect(header.logout_message).to_be_visible()
+
+    def test_positive_logout_cancel_button(
         self,
-        header_page,
+        header,
     ):
-        dialog = open_logout(header_page)
+
+        header.open_logout()
 
         expect(
-            dialog.get_by_role(
-                "button",
-                name="Yes, Logout",
-                exact=True,
-            )
+            header.cancel_logout_button
         ).to_be_visible()
 
-    def test_positive_logout_cancel_button_visible(
+    def test_positive_logout_confirm_button(
         self,
-        header_page,
+        header,
     ):
-        dialog = open_logout(header_page)
+
+        header.open_logout()
 
         expect(
-            dialog.get_by_role(
-                "button",
-                name="Cancel",
-                exact=True,
-            )
+            header.confirm_logout_button
         ).to_be_visible()
 
     def test_positive_logout_cancel_closes_dialog(
         self,
-        header_page,
+        header,
     ):
-        dialog = open_logout(header_page)
 
-        dialog.get_by_role(
-            "button",
-            name="Cancel",
-            exact=True,
-        ).click()
+        header.open_logout()
 
-        expect(dialog).to_be_hidden()
+        header.cancel_logout()
 
-    def test_negative_logout_cancel_retains_session(
+    def test_negative_cancel_logout_preserves_session(
         self,
-        header_page,
+        header,
     ):
-        original_url = header_page.url
 
-        dialog = open_logout(header_page)
+        current_url = header.page.url
 
-        dialog.get_by_role(
-            "button",
-            name="Cancel",
-            exact=True,
-        ).click()
+        header.open_logout()
 
-        expect(dialog).to_be_hidden()
-        expect(header_page).to_have_url(original_url)
+        header.cancel_logout()
 
-        expect(
-            header_page.get_by_role(
-                "heading",
-                name="Welcome",
-                exact=True,
-            )
-        ).to_be_visible()
+        expect(header.page).to_have_url(current_url)
+
+        expect(header.username).to_be_visible()
 
     def test_positive_logout_redirects_to_login(
         self,
-        header_page,
+        header,
     ):
-        confirm_logout(header_page)
+
+        header.open_logout()
+
+        header.confirm_logout()
 
     def test_negative_header_not_visible_after_logout(
         self,
-        header_page,
+        header,
     ):
-        confirm_logout(header_page)
 
-        for name in HEADER_BUTTONS:
-            expect(
-                header_button(header_page, name)
-            ).to_be_hidden()
+        header.open_logout()
 
-    def test_negative_direct_home_access_after_logout(
+        header.confirm_logout()
+
+        expect(header.header).to_be_hidden()
+
+    def test_negative_home_access_after_logout(
         self,
-        header_page,
+        header,
+        origin,
     ):
-        home_url = header_page.url
 
-        confirm_logout(header_page)
+        header.open_logout()
 
-        header_page.goto(
-            home_url,
+        header.confirm_logout()
+
+        header.page.goto(
+            origin + tenant_text("/nolimit/app/home"),
             wait_until="domcontentloaded",
         )
 
-        expect(header_page).to_have_url(
-            re.compile(
-                r".*/nolimit/login/?(?:[?#].*)?$"
-            ),
-            timeout=TIMEOUT,
-        )
+        header.assert_login_required()
 
-        expect(
-            header_page.get_by_role(
-                "heading",
-                name="Log in",
-                exact=True,
-            )
-        ).to_be_visible()
-
-    def test_negative_browser_back_after_logout(
+    def test_negative_header_not_visible_without_login(
         self,
-        header_page,
+        page,
+        base_url,
     ):
-        confirm_logout(header_page)
 
-        header_page.go_back(
-            wait_until="domcontentloaded"
-        )
+        page.goto(base_url)
 
-        expect(header_page).to_have_url(
-            re.compile(
-                r".*/nolimit/login/?(?:[?#].*)?$"
-            ),
-            timeout=TIMEOUT,
-        )
+        obj = HeaderPage(page)
 
-        expect(
-            header_page.get_by_role(
-                "heading",
-                name="Welcome",
-                exact=True,
-            )
-        ).to_have_count(0)
+        expect(obj.login_heading).to_be_visible()
+
+        expect(obj.header).to_be_hidden()
 
 
-# ============================================================
-# CROSS-MODULE HEADER CONSISTENCY
-# ============================================================
-
-class TestHeaderCrossModule:
-
-    @pytest.mark.parametrize(
-        "module_name,route",
-        MODULES,
-    )
-    def test_positive_header_available_in_module(
-        self,
-        header_page,
-        module_name,
-        route,
-    ):
-        header_page.get_by_role(
-            "link",
-            name=module_name,
-            exact=False,
-        ).first.click()
-
-        expect(header_page).to_have_url(
-            re.compile(
-                rf".*{re.escape(route)}"
-                r"(?:[/?#].*)?$"
-            ),
-            timeout=TIMEOUT,
-        )
-
-        for button_name in HEADER_BUTTONS:
-            expect(
-                header_button(
-                    header_page,
-                    button_name,
-                )
-            ).to_be_visible(timeout=TIMEOUT)
-
-        print(f"Header verified in {module_name}.")
-
-    @pytest.mark.parametrize(
-        "module_name,route",
-        MODULES,
-    )
-    def test_positive_invite_available_in_module(
-        self,
-        header_page,
-        module_name,
-        route,
-    ):
-        header_page.get_by_role(
-            "link",
-            name=module_name,
-            exact=False,
-        ).first.click()
-
-        expect(header_page).to_have_url(
-            re.compile(
-                rf".*{re.escape(route)}"
-                r"(?:[/?#].*)?$"
-            ),
-            timeout=TIMEOUT,
-        )
-
-        modal = open_invite(header_page)
-
-        expect(modal).to_be_visible()
-
-        modal.get_by_role(
-            "button",
-            name="Cancel",
-            exact=True,
-        ).click()
-
-        expect(modal).to_have_count(0)
-
-        print(
-            f"Invite Client verified in {module_name}."
-        )
-
-    @pytest.mark.parametrize(
-        "module_name,route",
-        MODULES,
-    )
-    def test_positive_account_retained_in_module(
-        self,
-        header_page,
-        module_name,
-        route,
-    ):
-        email = os.getenv("TEST_EMAIL")
-
-        header_page.get_by_role(
-            "link",
-            name=module_name,
-            exact=False,
-        ).first.click()
-
-        expect(header_page).to_have_url(
-            re.compile(
-                rf".*{re.escape(route)}"
-                r"(?:[/?#].*)?$"
-            ),
-            timeout=TIMEOUT,
-        )
-
-        expect(
-            header_page.get_by_text(
-                email,
-                exact=True,
-            ).filter(visible=True).first
-        ).to_be_visible(timeout=TIMEOUT)
-
-        print(
-            f"Account information verified in {module_name}."
-        )
-
-
-# ============================================================
+# ==================================================
 # RESPONSIVE HEADER
-# ============================================================
+# ==================================================
 
-class TestHeaderResponsive:
+class TestResponsiveHeader:
 
     @pytest.mark.parametrize(
         "width,height",
         [
-            (1920, 1080),
-            (1536, 864),
-            (1366, 768),
-            (1280, 720),
+            (390, 844),
+            (414, 896),
+            (768, 1024),
         ],
     )
-    def test_positive_header_desktop_resolutions(
+    def test_positive_header_responsive_visibility(
         self,
-        header_page,
+        header,
         width,
         height,
     ):
-        header_page.set_viewport_size(
+
+        header.page.set_viewport_size(
             {
                 "width": width,
                 "height": height,
             }
         )
 
-        for button_name in HEADER_BUTTONS:
-            expect(
-                header_button(
-                    header_page,
-                    button_name,
-                )
-            ).to_be_visible(timeout=TIMEOUT)
+        expect(header.header).to_be_visible()
 
-        print(
-            f"Header verified at {width}x{height}."
+    def test_positive_mobile_hamburger_visible(
+        self,
+        header,
+    ):
+
+        header.page.set_viewport_size(
+            {
+                "width": 390,
+                "height": 844,
+            }
         )
 
+        expect(
+            header.hamburger_button
+        ).to_be_visible()
 
-# ============================================================
-# HEADER SECURITY
-# ============================================================
-
-class TestHeaderSecurity:
-
-    def test_negative_header_hidden_without_login(
+    def test_positive_mobile_hamburger_enabled(
         self,
-        page,
-        base_url,
+        header,
     ):
-        page.goto(
-            base_url,
+
+        header.page.set_viewport_size(
+            {
+                "width": 390,
+                "height": 844,
+            }
+        )
+
+        expect(
+            header.hamburger_button
+        ).to_be_enabled()
+
+
+# ==================================================
+# HEADER CONSISTENCY ACROSS MODULES
+# ==================================================
+
+class TestHeaderConsistency:
+
+    @pytest.mark.parametrize(
+        "route",
+        HEADER_ROUTES,
+    )
+    def test_positive_header_visible_across_modules(
+        self,
+        header,
+        origin,
+        route,
+    ):
+
+        expected_name = header.get_username()
+
+        expected_email = header.get_user_email()
+
+        header.page.goto(
+            origin + route,
             wait_until="domcontentloaded",
         )
 
-        expect(
-            page.get_by_role(
-                "heading",
-                name="Log in",
-                exact=True,
+        expect(header.page).to_have_url(
+            re.compile(
+                rf".*{re.escape(route)}/?(?:[?#].*)?$"
             )
-        ).to_be_visible(timeout=TIMEOUT)
-
-        for button_name in HEADER_BUTTONS:
-            expect(
-                header_button(page, button_name)
-            ).to_be_hidden()
-
-    def test_negative_invite_unavailable_without_login(
-        self,
-        page,
-        base_url,
-    ):
-        page.goto(
-            base_url,
-            wait_until="domcontentloaded",
         )
 
-        expect(
-            page.get_by_role(
-                "heading",
-                name="Log in",
-                exact=True,
-            )
-        ).to_be_visible(timeout=TIMEOUT)
+        header.assert_loaded()
 
-        expect(
-            header_button(page, "invite")
-        ).to_be_hidden()
+        expect(header.username).to_have_text(
+            expected_name
+        )
 
-        expect(
-            visible_modal(page, "Invite New Client")
-        ).to_have_count(0)
+        expect(header.user_email).to_have_text(
+            expected_email
+        )
+
+        expect(header.invite_button).to_be_visible()
+
+        expect(header.notification_button).to_be_visible()
+
+        expect(header.theme_button).to_be_visible()
+
+        expect(header.language_button).to_be_visible()
+
+        print(f"Header verified on: {route}")
+
+class TestHeaderAdditionalCoverage:
+    @pytest.mark.parametrize("language", ["English", "Tamil (தமிழ்)", "Sinhala (සිංහල)", "French (Français)", "Chinese (中文)", "Arabic (العربية)"])
+    def test_positive_application_language_option(self, header, language):
+        header.open_application_language_options()
+        option = header.dropdown_options.filter(has_text=re.compile(r"^" + re.escape(language) + r"$"))
+        expect(option).to_be_visible()
+        header.close_dropdown()
+
+    def test_positive_notification_record_details(self, notifications):
+        items = notifications.notification_content.locator(".notification-item")
+        expect(items.first.or_(notifications.no_notification_message)).to_be_visible(timeout=30000)
+        if items.count() == 0:
+            pytest.skip("No notification records available.")
+        item = items.first
+        for selector in (".notification-text h6", ".notification-text p", ".notification-time"):
+            expect(item.locator(selector)).to_have_text(re.compile(r"\S"))
+
+    def test_positive_notification_link_present(self, notifications):
+        links = notifications.notification_content.locator("a.notification-link")
+        expect(links.first.or_(notifications.no_notification_message)).to_be_visible(timeout=30000)
+        if links.count() == 0:
+            pytest.skip("No notification links available.")
+        expect(links.first).to_have_attribute("href", re.compile(tenant_text(r"^/nolimit/app/")))

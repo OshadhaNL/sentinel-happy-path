@@ -1,0 +1,7 @@
+Install over existing project. No credentials or tenant configuration included.
+Direct property input and dropdown layouts supported; actual address edit verified for direct layout.
+Document upload diagnostics and synthetic PDF; upload rejection cause not yet proven.
+KYC empty wealth baseline established and restored. Scoped daily screening fixture permission.
+Payment method metadata test allowed (no charge); actual payment and camera flows remain blocked.
+Unresolved: dedicated entity write and screening resolution fixtures, camera workflows, form cleanup and other skips.
+Syntax checked only; no live validation.

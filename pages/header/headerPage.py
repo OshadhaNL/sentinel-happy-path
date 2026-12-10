@@ -1,6 +1,11 @@
+from config.tenant_loader import tenant_text, tenant_data
 import re
 
 from playwright.sync_api import Page, expect
+
+import os
+from urllib.parse import urlsplit
+from pages.homePage import HomePage
 
 
 class ThemeRestorationIssue(AssertionError):
@@ -320,8 +325,24 @@ class HeaderPage:
 
         return self.user_email.inner_text().strip()
 
+    def open_application_language_options(self):
+        combo = self.page.get_by_role("combobox").filter(visible=True)
+        # Wait for authenticated account data before opening the popup.
+        expect(self.user_email).to_have_text(re.compile(r"@"), timeout=self.TIMEOUT)
+        if combo.count() == 0:
+            self.language_button.click()
+        expect(combo).to_have_count(1, timeout=self.TIMEOUT)
+        expect(combo).to_be_visible(timeout=self.TIMEOUT)
+        selector = self.page.locator(".ant-select-selector").filter(has=combo)
+        if combo.get_attribute("aria-expanded") != "true":
+            selector.click()
+        expect(combo).to_have_attribute("aria-expanded", "true", timeout=self.TIMEOUT)
+        expect(self.dropdown).to_be_visible(timeout=self.TIMEOUT)
+        return selector
+
     def get_avatar_initials(self):
 
+        expect(self.avatar).to_have_text(re.compile(r"\S"), timeout=self.TIMEOUT)
         return self.avatar.inner_text().strip()
 
     # ==============================================
@@ -418,7 +439,9 @@ class HeaderPage:
 
     def open_dropdown(self, control):
 
-        control.locator(".ant-select-selector").click()
+        selector = control.locator(".ant-select-selector")
+        expect(selector).to_be_visible(timeout=self.TIMEOUT)
+        selector.click(position={"x": 12, "y": 12})
 
         expect(self.dropdown).to_be_visible()
 
@@ -446,7 +469,8 @@ class HeaderPage:
 
         expect(
             control.locator(".ant-select-selection-item")
-        ).to_have_text(value)
+        ).to_have_text(value, timeout=self.TIMEOUT)
+        expect(self.dropdown).to_have_count(0, timeout=self.TIMEOUT)
 
     def select_client_role(self, role):
 
@@ -457,11 +481,15 @@ class HeaderPage:
 
         print(f"Selected client role: {role}")
 
+    @staticmethod
+    def invitation_language_label(language):
+        return "Chinese (中文)" if language == "Chinese" else language
+
     def select_invitation_language(self, language):
 
         self.select_dropdown_option(
             self.invitation_language,
-            language,
+            self.invitation_language_label(language),
         )
 
         print(f"Selected invitation language: {language}")
@@ -493,8 +521,6 @@ class HeaderPage:
 
         self.last_name.fill(last_name)
 
-        self.email.fill(email)
-
         if role is not None:
 
             self.select_client_role(role)
@@ -502,6 +528,8 @@ class HeaderPage:
         if language is not None:
 
             self.select_invitation_language(language)
+
+        self.email.fill(email)
 
     def fill_entity(
         self,
@@ -542,6 +570,10 @@ class HeaderPage:
         print("Invitation modal closed.")
 
     def submit_invitation(self):
+
+        assert os.getenv("HEADER_ALLOW_INVITATION_WRITES") == "1", "Invitation submission disabled."
+        assert urlsplit(self.page.url).netloc == tenant_text("sentinel-austrac-qa.northlark.com")
+        assert urlsplit(self.page.url).scheme == "https"
 
         expect(self.send_invite_button).to_be_enabled()
 
@@ -684,6 +716,7 @@ class HeaderPage:
 
         self.confirm_logout_button.click()
 
+        HomePage(self.page).wait_for_logout_completion()
         self.assert_login_required()
 
         print("Logout completed successfully.")
@@ -692,7 +725,7 @@ class HeaderPage:
 
         expect(self.page).to_have_url(
             re.compile(
-                r".*/nolimit/login/?(?:[?#].*)?$"
+                tenant_text(r".*/nolimit/login/?(?:[?#].*)?$")
             ),
             timeout=self.TIMEOUT,
         )

@@ -1,3 +1,4 @@
+from config.tenant_loader import tenant_text, tenant_data
 
 import os
 import re
@@ -5,7 +6,7 @@ import re
 import pytest
 from playwright.sync_api import expect
 
-from pages.loginPage import LoginPage
+from pages.login.loginPage import LoginPage
 
 from pages.onboarding.mainOnboardingPage import (
     MainOnboardingPage,
@@ -42,7 +43,7 @@ def authenticated_onboarding_page(page, base_url):
 
     expect(page).to_have_url(
         re.compile(
-            r".*/nolimit/app/home/?$"
+            tenant_text(r".*/nolimit/app/home/?$")
         ),
         timeout=45000,
     )
@@ -94,7 +95,7 @@ def existing_client_name(client_type):
         else "EXISTING_ENTITY_NAME"
     )
 
-    return os.getenv(env_var, "").strip() or "oshadha"
+    return os.getenv(env_var, "").strip() or tenant_data('EXISTING_INDIVIDUAL_NAME', "oshadha")
 
 
 @pytest.fixture

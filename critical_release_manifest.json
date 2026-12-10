@@ -5,7 +5,7 @@
     "priority": "P0",
     "selectors": [
       [
-        "tests/ui/test_login_page.py",
+        "tests/ui/login/test_login_page.py",
         "test_valid_email_valid_password"
       ]
     ],
@@ -17,7 +17,7 @@
     "priority": "P0",
     "selectors": [
       [
-        "tests/ui/test_login_page.py",
+        "tests/ui/login/test_login_page.py",
         "test_negative_correct_email_wrong_password"
       ]
     ],
@@ -515,5 +515,509 @@
       ]
     ],
     "gap": "Correlation to a newly executed critical action not established."
+  },
+  {
+    "id": "CR-041",
+    "title": "Negative blank email blank password",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/ui/login/test_login_page.py",
+        "test_negative_blank_email_blank_password"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-042",
+    "title": "Negative valid email blank password",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/ui/login/test_login_page.py",
+        "test_negative_valid_email_blank_password"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-043",
+    "title": "Negative unregistered email",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/ui/login/test_login_page.py",
+        "test_negative_unregistered_email"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-044",
+    "title": "Negative password not in url",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/ui/login/test_login_page.py",
+        "test_negative_password_not_in_url"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-045",
+    "title": "Password characters masked",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/ui/login/test_login_page.py",
+        "test_password_characters_masked"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-046",
+    "title": "Negative direct home access without login",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/ui/login/test_login_page.py",
+        "test_negative_direct_home_access_without_login"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-047",
+    "title": "Positive individual gap resume exact pending client",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/ui/test_individual_onboarding_functional_gaps.py",
+        "test_positive_individual_gap_resume_exact_pending_client"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-048",
+    "title": "Negative individual gap pending client navigation isolation",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/ui/test_individual_onboarding_functional_gaps.py",
+        "test_negative_individual_gap_pending_client_navigation_isolation"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-049",
+    "title": "Negative individual gap process access after logout",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/ui/test_individual_onboarding_functional_gaps.py",
+        "test_negative_individual_gap_process_access_after_logout"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-050",
+    "title": "Positive entity gap resume exact pending client",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/ui/test_entity_onboarding_functional_gaps.py",
+        "test_positive_entity_gap_resume_exact_pending_client"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-051",
+    "title": "Negative entity gap pending navigation isolation",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/ui/test_entity_onboarding_functional_gaps.py",
+        "test_negative_entity_gap_pending_navigation_isolation"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-052",
+    "title": "Positive entity gap tab roundtrip identity",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/ui/test_entity_onboarding_functional_gaps.py",
+        "test_positive_entity_gap_tab_roundtrip_identity"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-053",
+    "title": "Negative entity gap process access after logout",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/ui/test_entity_onboarding_functional_gaps.py",
+        "test_negative_entity_gap_process_access_after_logout"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-054",
+    "title": "Positive entity profile exact identity after reload",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/ui/test_entity_profile_documents_risk_gaps.py",
+        "test_positive_entity_profile_exact_identity_after_reload"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-055",
+    "title": "Negative entity profile direct access after logout",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/ui/test_entity_profile_documents_risk_gaps.py",
+        "test_negative_entity_profile_direct_access_after_logout"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-056",
+    "title": "Positive entity documents upload reload",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/ui/test_entity_profile_documents_risk_gaps.py",
+        "test_positive_entity_documents_upload_reload"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-057",
+    "title": "Positive entity risk saved state after reload",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/ui/test_entity_profile_documents_risk_gaps.py",
+        "test_positive_entity_risk_saved_state_after_reload"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-058",
+    "title": "Negative entity risk state after client switch",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/ui/test_entity_profile_documents_risk_gaps.py",
+        "test_negative_entity_risk_state_after_client_switch"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-059",
+    "title": "Positive entity ownership reload",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/ui/test_entity_remaining_gaps.py",
+        "test_positive_entity_ownership_reload"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-060",
+    "title": "Positive entity kyc reload",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/ui/test_entity_remaining_gaps.py",
+        "test_positive_entity_kyc_reload"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-061",
+    "title": "Negative entity screening client switch",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/ui/test_entity_remaining_gaps.py",
+        "test_negative_entity_screening_client_switch"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-062",
+    "title": "Negative entity activities nonexistent search",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/ui/test_entity_remaining_gaps.py",
+        "test_negative_entity_activities_nonexistent_search"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-063",
+    "title": "Negative pending search switch no stale rows",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/ui/test_listing_invitation_gaps.py",
+        "test_negative_pending_search_switch_no_stale_rows"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-064",
+    "title": "Negative profiles search switch no stale rows",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/ui/test_listing_invitation_gaps.py",
+        "test_negative_profiles_search_switch_no_stale_rows"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-065",
+    "title": "Negative invitation unsent draft after reload",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/ui/test_listing_invitation_gaps.py",
+        "test_negative_invitation_unsent_draft_after_reload"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-066",
+    "title": "Positive config state after navigation",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/ui/test_settings_functional_gaps.py",
+        "test_positive_config_state_after_navigation"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-067",
+    "title": "Negative settings direct access after logout",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/ui/test_settings_functional_gaps.py",
+        "test_negative_settings_direct_access_after_logout"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-068",
+    "title": "Negative activity client search switch",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/ui/test_settings_functional_gaps.py",
+        "test_negative_activity_client_search_switch"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-069",
+    "title": "Positive access control table schema roundtrip",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/ui/test_settings_functional_gaps.py",
+        "test_positive_access_control_table_schema_roundtrip"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-070",
+    "title": "Negative create transaction with zero amounts",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/ui/test_transaction_page.py",
+        "test_negative_create_transaction_with_zero_amounts"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-071",
+    "title": "Negative edit positive amounts to zero",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/ui/test_transaction_page.py",
+        "test_negative_edit_positive_amounts_to_zero"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-072",
+    "title": "Negative future date disabled",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/ui/test_transaction_page.py",
+        "test_negative_future_date_disabled"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-073",
+    "title": "Negative access after logout",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/ui/test_transaction_page.py",
+        "test_negative_access_after_logout"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-074",
+    "title": "Negative empty form is rejected",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/ui/test_transaction_page.py",
+        "test_negative_empty_form_is_rejected"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-075",
+    "title": "Negative screening access after logout",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/ui/screening/test_screening_security.py",
+        "test_negative_screening_access_after_logout"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-076",
+    "title": "Negative browser back after screening logout",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/ui/screening/test_screening_security.py",
+        "test_negative_browser_back_after_screening_logout"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-077",
+    "title": "Negative unsaved changes not persisted after reload",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/ui/profiles/individual/test_individual_risk_assessment_page.py",
+        "test_negative_unsaved_changes_not_persisted_after_reload"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-078",
+    "title": "Current saved selections match score and classification",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/ui/profiles/individual/test_individual_risk_assessment_page.py",
+        "test_current_saved_selections_match_score_and_classification"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-079",
+    "title": "Total score is sum of five selected factors",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/ui/profiles/individual/test_individual_risk_assessment_page.py",
+        "test_total_score_is_sum_of_five_selected_factors"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-080",
+    "title": "Negative access control after logout",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/ui/settings/test_access_control_page.py",
+        "test_negative_access_control_after_logout"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-081",
+    "title": "Negative edit user unsaved role not persisted",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/ui/settings/test_access_control_page.py",
+        "test_negative_edit_user_unsaved_role_not_persisted"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-082",
+    "title": "Positive activity client id and date filters",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/ui/settings/test_activity_logs_page.py",
+        "test_positive_activity_client_id_and_date_filters"
+      ]
+    ],
+    "gap": ""
   }
 ]

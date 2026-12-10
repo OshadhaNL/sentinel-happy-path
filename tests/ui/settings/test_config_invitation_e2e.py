@@ -1,3 +1,5 @@
+from config.tenant_loader import tenant_text, tenant_data
+import os
 import time
 import re
 from uuid import uuid4
@@ -16,7 +18,7 @@ from tests.ui.settings.test_config_page import (
 )
 
 
-pytestmark = pytest.mark.ui
+pytestmark = [pytest.mark.ui, pytest.mark.skipif(os.getenv("CONFIG_ALLOW_PERSISTENT_WRITES") != "1" or os.getenv("CONFIG_ALLOW_INVITATION_E2E") != "1", reason="Invitation E2E disabled")]
 
 
 INVITATION_SUBJECT = "Your Temporary Access Invitation"
@@ -65,7 +67,7 @@ def validate_invitation_url(href, origin):
 
     assert target.netloc == allowed.netloc
 
-    assert target.path == "/nolimit/invite"
+    assert target.path == tenant_text("/nolimit/invite")
 
     assert "token=" in target.fragment
 
@@ -218,7 +220,7 @@ def assert_expired_invitation(page):
 
     expect(page).to_have_url(
         re.compile(
-            r".*/nolimit/invite(?:[?#].*)?$"
+            tenant_text(r".*/nolimit/invite(?:[?#].*)?$")
         ),
         timeout=60000
     )
@@ -516,7 +518,7 @@ class TestConfigInvitationE2E:
                     target = urlsplit(candidate.url)
                     if (target.scheme == "https"
                             and target.netloc == allowed.netloc
-                            and target.path == "/nolimit/invite"):
+                            and target.path == tenant_text("/nolimit/invite")):
                         expired_page = candidate
                         break
                 if expired_page is not None:

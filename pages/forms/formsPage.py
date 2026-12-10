@@ -1,3 +1,4 @@
+from config.tenant_loader import tenant_text, tenant_data
 
 import re
 import json
@@ -9,7 +10,7 @@ from playwright.sync_api import Page, expect
 
 class FormsPage:
 
-    PATH = "/nolimit/app/property-agent-forms"
+    PATH = tenant_text("/nolimit/app/property-agent-forms")
 
     HEADERS = (
         "Property Address",

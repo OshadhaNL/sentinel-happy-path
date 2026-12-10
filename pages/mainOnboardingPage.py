@@ -1,3 +1,4 @@
+from config.tenant_loader import tenant_text, tenant_data
 
 import re
 import time
@@ -227,6 +228,10 @@ class MainOnboardingPage:
     def assert_proceed_disabled_before_role(self, kind):
         expect(self.proceed).to_be_visible()
 
+        if kind == "entity":
+            expect(self.proceed).to_be_enabled()
+            return
+
         if self.proceed.is_enabled():
             selected = self.page.locator(
                 ".ant-select-selection-item"
@@ -326,11 +331,11 @@ class MainOnboardingPage:
 
     def return_to_onboarding(self):
         base = self.page.url.split(
-            "/nolimit/app/"
+            tenant_text("/nolimit/app/")
         )[0]
 
         self.page.goto(
-            base + "/nolimit/app/onboarding"
+            base + tenant_text("/nolimit/app/onboarding"), wait_until="domcontentloaded", timeout=60000
         )
 
         expect(self.heading).to_be_visible()

@@ -1,3 +1,4 @@
+from config.tenant_loader import tenant_text, tenant_data
 
 import re
 from datetime import date, datetime
@@ -115,7 +116,7 @@ class TransactionPage:
         )
 
         self.page.goto(
-            f"{origin}/nolimit/app/transaction-activities",
+            tenant_text(f"{origin}/nolimit/app/transaction-activities"),
             wait_until="domcontentloaded",
             timeout=60000,
         )
@@ -807,7 +808,12 @@ class TransactionPage:
             f'.input-box:has(label[for="{field_id}"])'
         ).first
 
+    def direct_property_input(self):
+        return self.active_modal.get_by_placeholder("Address, unit, plot", exact=True)
+
     def input_for(self, field_id):
+        if field_id == "property" and self.direct_property_input().is_visible():
+            return self.direct_property_input()
         return self.field(field_id).locator("input").first
 
     def fill_field(self, field_id, value):
@@ -823,12 +829,25 @@ class TransactionPage:
         return self.input_for(field_id).input_value()
 
     def expect_selected_property(self, address):
+        if self.direct_property_input().is_visible():
+            expect(self.direct_property_input()).to_have_value(address)
+            return
         expect(self.dropdown_for("property").locator(
             ".ant-select-selection-item"
         )).to_have_text(address, timeout=20000)
 
     def open_existing_property(self, address):
         self.open_add_modal()
+        direct = self.direct_property_input()
+        expect(direct.or_(self.dropdown_for("property")).first).to_be_visible(timeout=15000)
+        if direct.is_visible():
+            self.cancel_modal()
+            self.search_for_record(address, column=1)
+            matches = [r for r in self.get_current_records() if r["property"] == address]
+            assert len(matches) == 1, "Expected exactly one transaction with the synthetic address"
+            self.open_edit(matches[0]["id"])
+            self.expect_selected_property(address)
+            return
         self.dropdown_for("property").click()
         self.input_for("property").fill(address)
         option = self.visible_options().filter(has_text=re.compile(
@@ -945,6 +964,8 @@ class TransactionPage:
         ).to_contain_text(code)
 
     def selected_option(self, field_id):
+        if field_id == "property" and self.direct_property_input().is_visible():
+            return self.direct_property_input().input_value()
         dropdown = self.dropdown_for(field_id)
         selected = dropdown.locator(".ant-select-selection-item")
         if selected.count():
@@ -1003,6 +1024,7 @@ class TransactionPage:
         before = self.party_tags(role).count()
 
         self.require_party_enabled(role)
+        dropdown.scroll_into_view_if_needed()
         dropdown.click()
 
         search = dropdown.locator(
@@ -1013,13 +1035,19 @@ class TransactionPage:
         search.fill(client_name)
 
         options = self.visible_options().filter(
-            has_text=client_name
+            has_text=re.compile(r"^\s*" + re.escape(client_name) + r"\s*$")
         )
 
         expect(options.first).to_be_visible(
             timeout=15000
         )
-        options.first.click()
+        expect(options).to_have_count(1)
+        # Use the combobox keyboard interaction rather than clicking a popup
+        # that can be covered by the fixed modal footer.
+        expect(options.first).to_have_attribute("aria-selected", "false")
+        search.press("ArrowDown") if not options.first.evaluate("el => el.classList.contains('ant-select-item-option-active')") else None
+        expect(options.first).to_have_class(re.compile(r"ant-select-item-option-active"))
+        search.press("Enter")
 
         expect(
             self.party_tags(role)
@@ -1027,6 +1055,7 @@ class TransactionPage:
             before + 1,
             timeout=15000,
         )
+        expect(self.party_tags(role).filter(has_text=client_name)).to_have_count(1)
 
     def remove_last_party(self, role):
         tags = self.party_tags(role)
@@ -1223,6 +1252,13 @@ class TransactionPage:
         ).all_text_contents() if s.strip()]
 
     def select_first_party_for_test(self, role, exclude_names=()):
+        from config.tenant_loader import active, tenant_data
+        if active():
+            name = tenant_data('TEST_TRANSACTION_'+role.upper(), '')
+            assert name and name.casefold() not in {n.casefold() for n in exclude_names}, 'Configure a distinct approved disposable party'
+            self.select_party(role, name)
+            self.verify_party_details_for_test(role, name)
+            return name
         self.require_party_enabled(role)
         dropdown = self.party_dropdown(role)
         tags = self.party_tags(role)
@@ -1230,7 +1266,19 @@ class TransactionPage:
         excluded = {n.strip().casefold() for n in exclude_names}
         excluded.update(n.strip().casefold() for n in tags.all_inner_texts())
         search = dropdown.get_by_role("combobox")
-        search.click()
+
+        selector = dropdown.locator(".ant-select-selector")
+
+        expect(selector).to_be_visible(timeout=15000)
+
+        if search.get_attribute("aria-expanded") != "true":
+            selector.click(position={"x": 10, "y": 10})
+
+        expect(search).to_have_attribute(
+            "aria-expanded",
+            "true",
+            timeout=15000
+        )
         # A visible popup or option is not proof that eligible data has loaded.
         # Scope the wait to the currently open party dropdown.
         popup = self.page.locator(".ant-select-dropdown:visible").last
@@ -1297,8 +1345,16 @@ class TransactionPage:
             sale_value=sale_value, deposit=deposit,
         )
         chosen_date = self.select_valid_form_date_for_test()
-        seller = self.select_first_party_for_test('seller')
-        buyer = self.select_first_party_for_test('buyer', exclude_names=(seller,))
+        from config.tenant_loader import active, tenant_data
+        if active():
+            seller = tenant_data('TEST_TRANSACTION_SELLER', '')
+            buyer = tenant_data('TEST_TRANSACTION_BUYER', '')
+            assert seller and buyer and seller.casefold() != buyer.casefold(), 'Configure distinct disposable parties'
+            self.select_party('seller', seller)
+            self.select_party('buyer', buyer)
+        else:
+            seller = self.select_first_party_for_test('seller')
+            buyer = self.select_first_party_for_test('buyer', exclude_names=(seller,))
         assert seller.casefold() != buyer.casefold(), 'Seller and Buyer must be distinct clients'
         self.verify_party_details_for_test('seller', seller)
         self.verify_party_details_for_test('buyer', buyer)
@@ -1316,6 +1372,13 @@ class TransactionPage:
                     date=chosen_date, record=record)
 
     def select_new_property(self, address):
+        direct = self.direct_property_input()
+        expect(direct.or_(self.dropdown_for("property")).first).to_be_visible(timeout=15000)
+        if direct.is_visible():
+            direct.fill(address)
+            expect(direct).to_have_value(address, timeout=20000)
+            expect(self.add_modal).to_be_visible()
+            return
         self.dropdown_for("property").click()
         self.input_for("property").fill(address)
         option = self.visible_options().filter(has_text=re.compile(r'^\s*Add ["“]' + re.escape(address) + r'["”]\s*$'))

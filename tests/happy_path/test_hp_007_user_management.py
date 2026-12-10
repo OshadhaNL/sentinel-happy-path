@@ -1,3 +1,4 @@
+from config.tenant_loader import tenant_text, tenant_data
 import os
 from uuid import uuid4
 from urllib.parse import urlsplit
@@ -9,7 +10,7 @@ pytestmark = [pytest.mark.ui, pytest.mark.happy_path]
 
 def test_hp_007_add_user_and_verify_record(readonly_page, review_origin):
     origin = urlsplit(review_origin)
-    if (origin.scheme, origin.netloc) != ('https', 'sentinel-austrac-qa.northlark.com'):
+    if (origin.scheme, origin.netloc) != ('https', tenant_text('sentinel-austrac-qa.northlark.com')):
         pytest.skip('User creation is restricted to the Sentinel QA environment')
     domain = os.getenv('HAPPY_PATH_USER_EMAIL_DOMAIN','').strip().lower()
     if not domain or os.getenv('HAPPY_PATH_ALLOW_USER_CREATION') != '1':

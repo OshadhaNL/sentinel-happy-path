@@ -1,4 +1,6 @@
+from config.tenant_loader import tenant_text, tenant_data
 from uuid import uuid4
+import os
 
 
 # ==================================================
@@ -6,10 +8,10 @@ from uuid import uuid4
 # ==================================================
 
 # Enable only in an approved QA environment.
-ALLOW_INVITATION_WRITES = True
+ALLOW_INVITATION_WRITES = os.getenv("HEADER_ALLOW_INVITATION_WRITES") == "1"
 
 # Enable after verifying Mailinator and client portal locators.
-ENABLE_MAILINATOR_E2E = True
+ENABLE_MAILINATOR_E2E = os.getenv("HEADER_ALLOW_MAILINATOR_E2E") == "1"
 
 # Enable after confirming theme persistence requirements.
 VERIFY_THEME_PERSISTENCE = False
@@ -137,17 +139,17 @@ ENTITY_REQUIRED_FIELDS = [
 # ==================================================
 
 HEADER_ROUTES = [
-    "/nolimit/app/home",
-    "/nolimit/app/dashboard",
-    "/nolimit/app/onboarding",
-    "/nolimit/app/profiles",
-    "/nolimit/app/property-agent-forms",
-    "/nolimit/app/transaction-activities",
-    "/nolimit/app/screening",
-    "/nolimit/app/activity-logs",
-    "/nolimit/app/access-control",
-    "/nolimit/app/profile-settings",
-    "/nolimit/app/config",
+    tenant_text("/nolimit/app/home"),
+    tenant_text("/nolimit/app/dashboard"),
+    tenant_text("/nolimit/app/onboarding"),
+    tenant_text("/nolimit/app/profiles"),
+    tenant_text("/nolimit/app/property-agent-forms"),
+    tenant_text("/nolimit/app/transaction-activities"),
+    tenant_text("/nolimit/app/screening"),
+    tenant_text("/nolimit/app/activity-logs"),
+    tenant_text("/nolimit/app/access-control"),
+    tenant_text("/nolimit/app/profile-settings"),
+    tenant_text("/nolimit/app/config"),
 ]
 
 
@@ -171,7 +173,7 @@ PORTAL_UPLOAD_DOCS_PATTERN = r"(?i)^upload\s+docs$"
 # Restrict invitation navigation to approved QA hosts.
 # Restrict invitation navigation to approved QA hosts.
 ALLOWED_CLIENT_PORTAL_HOSTS = [
-    "sentinel-austrac-qa.northlark.com",
+    tenant_text("sentinel-austrac-qa.northlark.com"),
 ]
 
 # Set after inspecting the actual document upload screen.

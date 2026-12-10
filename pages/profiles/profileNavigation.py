@@ -1,6 +1,8 @@
+from config.tenant_loader import tenant_text, tenant_data
 
 import os
 import re
+from urllib.parse import parse_qs, urljoin, urlsplit
 
 import pytest
 from playwright.sync_api import (
@@ -9,7 +11,7 @@ from playwright.sync_api import (
     TimeoutError as PlaywrightTimeoutError,
 )
 
-from pages.loginPage import LoginPage
+from pages.login.loginPage import LoginPage
 from pages.profiles.profilesPage import ProfilesPage
 
 
@@ -29,14 +31,8 @@ def login_and_open_profiles(
     login = LoginPage(page)
 
     login.open(base_url)
-    login.enter_email(email)
-    login.enter_password(password)
-    login.click_login()
-
-    expect(page).to_have_url(
-        re.compile(r".*/nolimit/app/home/?$"),
-        timeout=60000,
-    )
+    login.login(email, password)
+    login.verify_login_successful()
 
     profiles = ProfilesPage(page)
 
@@ -47,6 +43,29 @@ def login_and_open_profiles(
 
     return profiles
 
+
+def _open_profile_link(page: Page, link, client_type: str, client_id: str):
+    origin = urlsplit(page.url)
+    expected_path = tenant_text(f"/nolimit/app/profiles/{client_type}/process")
+
+    def matches_identity(url: str) -> bool:
+        target = urlsplit(url)
+        return (
+            (target.scheme, target.netloc) == (origin.scheme, origin.netloc)
+            and target.path.rstrip("/") == expected_path
+            and parse_qs(target.query).get("client") == [client_id]
+        )
+
+    href = link.get_attribute("href", timeout=10000)
+    assert href and matches_identity(urljoin(page.url, href)), (
+        "Profile link does not target the requested client and type"
+    )
+    link.click()
+    page.wait_for_url(
+        matches_identity,
+        wait_until="commit",
+        timeout=20000,
+    )
 
 def open_client_profile(
     page: Page,
@@ -62,7 +81,6 @@ def open_client_profile(
     - Verifies the client type.
     - Avoids stale indexed row locators.
     - Supports pagination.
-    - Retries transient loading failures.
     - Never substitutes another client for an explicit ID.
     """
 
@@ -70,6 +88,20 @@ def open_client_profile(
 
     expected_type = client_type.strip().casefold()
     expected_id = client_id.strip() if client_id else None
+
+    if expected_id:
+        profiles.perform_search(expected_id)
+        exact_id = re.compile(rf"^\s*{re.escape(expected_id)}\s*$")
+        identity_link = page.locator("td:first-child a[href]", has_text=exact_id)
+        row = profiles.rows.filter(has=identity_link)
+        expect(row).to_have_count(1, timeout=30000)
+        profiles.wait_for_table()
+        expect(row.locator("td").nth(2)).to_have_text(
+            re.compile(rf"^\s*{re.escape(expected_type)}\s*$", re.I),
+            timeout=10000,
+        )
+        _open_profile_link(page, row.locator("td:first-child a[href]"), expected_type, expected_id)
+        return expected_id
 
     max_attempts = 3
     last_error = None
@@ -92,43 +124,7 @@ def open_client_profile(
 
                 profiles.select_all_files()
 
-            # Apply the client ID search.
-            if expected_id:
-                profiles.perform_search(expected_id)
-
-            # Wait for the table itself.
-            expect(profiles.table).to_be_visible(
-                timeout=20000
-            )
-
-            # Wait for search/loading state to finish.
-            loading = profiles.table.locator("xpath=ancestor::*[contains(@class, 'ant-table-wrapper')][1]").locator(".ant-spin-spinning")
-
-            expect(loading).to_have_count(
-                0,
-                timeout=20000,
-            )
-
-            # An exact-ID search must wait for the target, not an old row.
-            if expected_id:
-                exact_link = profiles.rows.locator("td:first-child a[href]").filter(
-                    has_text=re.compile(rf"^\s*{re.escape(expected_id)}\s*$")
-                )
-                expect(exact_link).to_have_count(1, timeout=30000)
-                expect(exact_link).to_be_visible(timeout=10000)
-                row = profiles.rows.filter(has=page.locator(
-                    "td:first-child a[href]", has_text=re.compile(
-                        rf"^\s*{re.escape(expected_id)}\s*$")))
-                expect(row.locator("td").nth(2)).to_have_text(
-                    re.compile(rf"^\s*{re.escape(expected_type)}\s*$", re.I),
-                    timeout=10000,
-                )
-                exact_link.click()
-                expect(page).to_have_url(re.compile(
-                    rf".*/nolimit/app/profiles/{re.escape(expected_type)}/process"
-                ), timeout=20000)
-                print(f"Selected {client_type} profile from UI: {expected_id}")
-                return expected_id
+            profiles.wait_for_table()
 
             # Search results may temporarily be empty.
             try:
@@ -143,22 +139,9 @@ def open_client_profile(
             # Process the current page, then subsequent pages.
             while True:
 
-                # Locate the row containing the exact client ID.
-                if expected_id:
-                    matching_rows = profiles.rows.filter(
-                        has=page.locator(
-                            "td a[href]",
-                            has_text=re.compile(
-                                rf"^\s*{re.escape(expected_id)}\s*$"
-                            ),
-                        )
-                    )
-                else:
-                    matching_rows = profiles.rows
-
                 # Use a snapshot of matching IDs rather than
                 # iterating through potentially stale row indexes.
-                links = matching_rows.locator(
+                links = profiles.rows.locator(
                     "td:first-child a[href]"
                 )
 
@@ -169,10 +152,6 @@ def open_client_profile(
                 ]
 
                 for found_id in candidate_ids:
-
-                    # Never select the wrong client.
-                    if expected_id and found_id != expected_id:
-                        continue
 
                     # Re-locate the row for each candidate.
                     row = profiles.rows.filter(
@@ -220,22 +199,7 @@ def open_client_profile(
                         )
                     )
 
-                    link.click()
-
-                    # Wait for navigation to the profile.
-                    expect(page).to_have_url(
-                        re.compile(
-                            r".*/nolimit/app/profiles/"
-                            r"(individual|entity)/process"
-                        ),
-                        timeout=20000,
-                    )
-
-                    print(
-                        f"Selected {client_type} profile "
-                        f"from UI: {found_id}"
-                    )
-
+                    _open_profile_link(page, link, expected_type, found_id)
                     return found_id
 
                 # Stop if no pagination or no next page.
@@ -246,17 +210,6 @@ def open_client_profile(
                     break
 
                 profiles.navigate_page("next")
-
-                expect(profiles.table).to_be_visible(
-                    timeout=15000
-                )
-
-                expect(
-                    profiles.table.locator(".ant-spin-spinning")
-                ).to_have_count(
-                    0,
-                    timeout=15000,
-                )
 
         except (
             AssertionError,
@@ -278,7 +231,6 @@ def open_client_profile(
 
     pytest.fail(
         f"No matching {client_type} profile found in All Files"
-        + (f": {expected_id}" if expected_id else "")
         + (
             f"; last error: {last_error}"
             if last_error

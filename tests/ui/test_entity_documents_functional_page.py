@@ -4,6 +4,7 @@ Uses the existing Sentinel LoginPage + pytest-playwright fixtures.  No test
 pays a verification fee or completes onboarding.  Tests that may persist data
 require a dedicated entity and TEST_ENTITY_ALLOW_WRITES=1.
 """
+from config.tenant_loader import tenant_text, tenant_data
 
 import os
 import re
@@ -16,7 +17,7 @@ from urllib.parse import parse_qs, quote, urlsplit
 import pytest
 from playwright.sync_api import Page, expect
 
-from pages.loginPage import LoginPage
+from pages.login.loginPage import LoginPage
 from pages.entityDocumentsPage import EntityDocumentsPage
 
 
@@ -195,7 +196,7 @@ class _EntityDocumentsSetup:
         login.click_login()
 
         expect(page).to_have_url(
-            re.compile(r".*/nolimit/app/home/?$"),
+            re.compile(tenant_text(r".*/nolimit/app/home/?$")),
             timeout=45000
         )
 
@@ -204,8 +205,8 @@ class _EntityDocumentsSetup:
         origin = f"{base.scheme}://{base.netloc}"
 
         entity_url = (
-            f"{origin}/nolimit/app/onboarding/entity/process"
-            f"?step=documents&client={quote(client_id, safe='')}"
+            tenant_text(f"{origin}/nolimit/app/onboarding/entity/process"
+            f"?step=documents&client={quote(client_id, safe='')}")
         )
 
         page.goto(
@@ -310,11 +311,11 @@ class TestEntityDocumentsReadOnlyActions(_EntityDocumentsSetup):
         expect(link).to_be_visible()
         href = link.get_attribute("href")
         assert href is not None
-        assert urlsplit(href).path.startswith("/nolimit/app/documents/consent-letter/")
+        assert urlsplit(href).path.startswith(tenant_text("/nolimit/app/documents/consent-letter/"))
         assert parse_qs(urlsplit(href).query).get("clientRefId") == [self.client_id]
         link.click()
         expect(self.page).to_have_url(
-            re.compile(r"/nolimit/app/documents/consent-letter/"), timeout=15000
+            re.compile(tenant_text(r"/nolimit/app/documents/consent-letter/")), timeout=15000
         )
 
     def test_verify_consent_letter_preview_opens_and_closes(self):

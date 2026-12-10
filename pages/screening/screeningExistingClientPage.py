@@ -34,11 +34,25 @@ class ScreeningExistingClientPage(ScreeningPage):
             timeout=30000
         )
 
-        return list(dict.fromkeys(
+        names = [
             name.strip()
             for name in cards.locator("p").all_text_contents()
             if name.strip()
-        ))
+        ]
+
+        unique_names = [
+            name
+            for name in dict.fromkeys(names)
+            if names.count(name) == 1
+        ]
+
+        print(
+            f"{client_type}: "
+            f"{len(unique_names)} uniquely identifiable clients"
+        )
+
+        return unique_names
+
 
     @property
     def connected_cards(self):

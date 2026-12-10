@@ -1,3 +1,4 @@
+from config.tenant_loader import tenant_text, tenant_data
 import re
 
 from playwright.sync_api import expect
@@ -313,8 +314,8 @@ class MainOnboardingPage(OnboardingCommonPage):
 
             expect(self.page).to_have_url(
                 re.compile(
-                    r"/nolimit/app/onboarding/"
-                    r"individual/process(?:[/?]|$)"
+                    tenant_text(r"/nolimit/app/onboarding/"
+                    r"individual/process(?:[/?]|$)")
                 ),
                 timeout=30000,
             )

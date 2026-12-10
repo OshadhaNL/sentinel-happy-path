@@ -1,3 +1,4 @@
+from config.tenant_loader import tenant_text, tenant_data
 import os
 import re
 
@@ -7,8 +8,9 @@ from urllib.parse import urlsplit
 
 from playwright.sync_api import expect
 
-from pages.loginPage import LoginPage
+from pages.login.loginPage import LoginPage
 from pages.homePage import HomePage
+from pages.sidebarPage import SidebarPage
 from pages.screening.screeningPage import ScreeningPage
 
 
@@ -26,7 +28,7 @@ def assert_access_denied(page):
 
     expect(page).to_have_url(
         re.compile(
-            r".*/nolimit/login(?:[/?#].*)?$"
+            tenant_text(r".*/nolimit/login(?:[/?#].*)?$")
         ),
         timeout=30000,
     )
@@ -46,6 +48,9 @@ def assert_access_denied(page):
             exact=True,
         )
     ).not_to_be_visible()
+
+    expect(page.locator("nav.navbar")).to_be_hidden()
+    expect(page.locator(".home-page")).to_be_hidden()
 
 
 @pytest.mark.ui
@@ -84,7 +89,7 @@ class TestScreeningSecurity:
         login.click_login()
 
         expect(page).to_have_url(
-            re.compile(r".*/nolimit/app/home/?$"),
+            re.compile(tenant_text(r".*/nolimit/app/home/?$")),
             timeout=60000,
         )
 
@@ -123,18 +128,24 @@ class TestScreeningSecurity:
         login.click_login()
 
         expect(page).to_have_url(
-            re.compile(r".*/nolimit/app/home/?$"),
+            re.compile(tenant_text(r".*/nolimit/app/home/?$")),
             timeout=60000,
         )
 
-        ScreeningPage(page).open(base_url)
+        # Match the manual journey: use the sidebar, not a document-level goto.
+        SidebarPage(page).navigate_to("Screening")
+        expect(page).to_have_url(re.compile(tenant_text(r".*/nolimit/app/screening/?$")), timeout=30000)
+        ScreeningPage(page).assert_loaded()
 
         HomePage(page).logout()
 
         assert_access_denied(page)
 
-        page.go_back(
-            wait_until="domcontentloaded"
-        )
-
-        assert_access_denied(page)
+        # One Back action only. Do not reload or force a login redirect.
+        print(f"Before Back: {urlsplit(page.url).path}")
+        page.go_back(wait_until="domcontentloaded")
+        print(f"After Back: {urlsplit(page.url).path}")
+        try:
+            assert_access_denied(page)
+        finally:
+            print(f"Final route: {urlsplit(page.url).path}")

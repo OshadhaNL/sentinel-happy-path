@@ -1,0 +1,1799 @@
+[
+  {
+    "id": "CR-001",
+    "title": "Valid login",
+    "priority": "P0",
+    "selectors": [
+      [
+        "tests/ui/login/test_login_page.py",
+        "test_valid_email_valid_password"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-002",
+    "title": "Invalid credentials rejected",
+    "priority": "P0",
+    "selectors": [
+      [
+        "tests/ui/login/test_login_page.py",
+        "test_negative_correct_email_wrong_password"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-003",
+    "title": "Logout and session termination",
+    "priority": "P0",
+    "selectors": [
+      [
+        "tests/ui/home/test_home_page.py",
+        "test_negative_logout_prevents_home_access"
+      ],
+      [
+        "tests/ui/home/test_home_page.py",
+        "test_negative_browser_back_after_logout_does_not_show_home"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-004",
+    "title": "Protected routes require login",
+    "priority": "P0",
+    "selectors": [
+      [
+        "tests/ui/home/test_home_page.py",
+        "test_negative_protected_routes_require_login"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-005",
+    "title": "Role-based access enforcement",
+    "priority": "P0",
+    "selectors": [
+      [
+        "tests/ui/settings/test_access_control_page.py",
+        "test_negative_access_control_without_login"
+      ]
+    ],
+    "gap": "Authenticated lower-privilege role enforcement needs dedicated accounts and assertions."
+  },
+  {
+    "id": "CR-006",
+    "title": "Home and navigation",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/ui/home/test_home_page.py",
+        "test_welcome_heading"
+      ],
+      [
+        "tests/ui/dashboard/test_dashboard_page.py",
+        "test_dashboard_sidebar_home_and_return"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-007",
+    "title": "Dashboard counts and charts",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/ui/dashboard/test_dashboard_page.py",
+        "test_dashboard_refresh_keeps_heading_and_cards"
+      ],
+      [
+        "tests/ui/dashboard/test_dashboard_page.py",
+        "test_dashboard_refresh_keeps_charts"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-008",
+    "title": "Individual onboarding",
+    "priority": "P0",
+    "selectors": [
+      [
+        "tests/happy_path/test_hp_001_individual_onboarding.py",
+        "test_hp_001_individual_onboarding_camera"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-009",
+    "title": "Entity onboarding",
+    "priority": "P0",
+    "selectors": [
+      [
+        "tests/happy_path/test_hp_002_entity_onboarding.py",
+        "test_hp_002_entity_creation_and_document_staging"
+      ]
+    ],
+    "gap": "Full ownership and final approval workflow not established."
+  },
+  {
+    "id": "CR-010",
+    "title": "Identity documents and OCR",
+    "priority": "P0",
+    "selectors": [
+      [
+        "tests/happy_path/test_hp_001_individual_onboarding.py",
+        "test_hp_001_individual_onboarding_camera"
+      ]
+    ],
+    "gap": "Independent OCR accuracy against known document fields not established."
+  },
+  {
+    "id": "CR-011",
+    "title": "Camera identity verification",
+    "priority": "P0",
+    "selectors": [
+      [
+        "tests/happy_path/test_hp_001_individual_onboarding.py",
+        "test_hp_001_individual_onboarding_camera"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-012",
+    "title": "KYC persistence",
+    "priority": "P0",
+    "selectors": [
+      [
+        "tests/happy_path/test_hp_001_individual_onboarding.py",
+        "test_hp_001_individual_onboarding_camera"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-013",
+    "title": "Mandatory fields",
+    "priority": "P0",
+    "selectors": [
+      [
+        "tests/ui/test_individual_onboarding_page.py",
+        "test_negative_review_save_without_occupation"
+      ],
+      [
+        "tests/ui/test_entity_sections_functional_page.py",
+        "test_incomplete_kyc_save_disabled"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-014",
+    "title": "Resume pending onboarding",
+    "priority": "P0",
+    "selectors": [
+      [
+        "tests/ui/onboarding/test_pending_onboarding_page.py",
+        "test_positive_reference_id_navigation"
+      ]
+    ],
+    "gap": "Full resume and completion of the same record not established."
+  },
+  {
+    "id": "CR-015",
+    "title": "Low risk calculation",
+    "priority": "P0",
+    "selectors": [
+      [
+        "tests/ui/test_individual_onboarding_page.py",
+        "test_risk_08_low_classification"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-016",
+    "title": "Medium risk calculation",
+    "priority": "P0",
+    "selectors": [
+      [
+        "tests/ui/test_individual_onboarding_page.py",
+        "test_risk_09_medium_classification"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-017",
+    "title": "High risk calculation",
+    "priority": "P0",
+    "selectors": [
+      [
+        "tests/ui/test_individual_onboarding_page.py",
+        "test_risk_10_high_classification"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-018",
+    "title": "Risk approval and signature",
+    "priority": "P0",
+    "selectors": [
+      [
+        "tests/ui/profiles/individual/test_individual_risk_assessment_page.py",
+        "test_approval_record_fields_present"
+      ],
+      [
+        "tests/ui/profiles/individual/test_individual_risk_assessment_page.py",
+        "test_approval_signature_image_visible"
+      ]
+    ],
+    "gap": "Actual authorized approval/signature submission and unauthorized rejection not established."
+  },
+  {
+    "id": "CR-019",
+    "title": "Individual invitation",
+    "priority": "P0",
+    "selectors": [
+      [
+        "tests/happy_path/test_hp_003_individual_invitation.py",
+        "test_hp_003_individual_invitation_camera"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-020",
+    "title": "Entity invitation",
+    "priority": "P0",
+    "selectors": [
+      [
+        "tests/happy_path/test_hp_004_entity_invitation.py",
+        "test_hp_004_entity_invitation"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-021",
+    "title": "Invitation authentication",
+    "priority": "P0",
+    "selectors": [
+      [
+        "tests/happy_path/test_hp_003_individual_invitation.py",
+        "test_hp_003_individual_invitation_camera"
+      ]
+    ],
+    "gap": "Independent invalid/reused OTP rejection not established."
+  },
+  {
+    "id": "CR-022",
+    "title": "Successful test payment",
+    "priority": "P0",
+    "selectors": [
+      [
+        "tests/happy_path/test_hp_003_individual_invitation.py",
+        "test_hp_003_individual_invitation_camera"
+      ],
+      [
+        "tests/happy_path/test_hp_004_entity_invitation.py",
+        "test_hp_004_entity_invitation"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-023",
+    "title": "Declined payment",
+    "priority": "P0",
+    "selectors": [
+      [
+        "tests/ui/header/test_invitation_e2e.py",
+        "test_negative_entity_declined_payment"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-024",
+    "title": "Duplicate payment/submission prevention",
+    "priority": "P0",
+    "selectors": [],
+    "gap": "Dedicated idempotency test required; duplicate invitation is not equivalent."
+  },
+  {
+    "id": "CR-025",
+    "title": "Expired invitation rejection",
+    "priority": "P0",
+    "selectors": [
+      [
+        "tests/happy_path/test_hp_008_invitation_config.py",
+        "test_hp_008_invitation_reminders_and_expiry"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-026",
+    "title": "Reminder emails",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/happy_path/test_hp_008_invitation_config.py",
+        "test_hp_008_invitation_reminders_and_expiry"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-027",
+    "title": "Open completed profile",
+    "priority": "P0",
+    "selectors": [
+      [
+        "tests/ui/profiles/test_profiles_page.py",
+        "test_profile_link_navigates_to_correct_client"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-028",
+    "title": "Profile update persistence",
+    "priority": "P0",
+    "selectors": [
+      [
+        "tests/ui/profiles/individual/test_individual_risk_assessment_page.py",
+        "test_update_single_factor_and_verify_after_reload"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-029",
+    "title": "Individual screening",
+    "priority": "P0",
+    "selectors": [
+      [
+        "tests/happy_path/test_hp_006_screening.py",
+        "test_hp_006_single_screening"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-030",
+    "title": "Organization screening",
+    "priority": "P0",
+    "selectors": [
+      [
+        "tests/ui/screening/test_screening_daily_page.py",
+        "test_positive_organization_screening_results"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-031",
+    "title": "Screening match results",
+    "priority": "P0",
+    "selectors": [
+      [
+        "tests/ui/screening/test_screening_named_categories.py",
+        "test_positive_category_totals_reconcile"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-032",
+    "title": "Ongoing screening enrollment",
+    "priority": "P0",
+    "selectors": [
+      [
+        "tests/ui/screening/test_screening_daily_page.py",
+        "test_positive_ongoing_screening_added_to_daily"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-033",
+    "title": "Transaction create and edit",
+    "priority": "P0",
+    "selectors": [
+      [
+        "tests/happy_path/test_hp_005_transaction.py",
+        "test_hp_005_transaction_create_edit_search"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-034",
+    "title": "Transaction document persistence",
+    "priority": "P0",
+    "selectors": [
+      [
+        "tests/happy_path/test_hp_005_transaction.py",
+        "test_hp_005_transaction_create_edit_search"
+      ],
+      [
+        "tests/ui/test_transaction_page.py",
+        "test_positive_document_upload_and_delete"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-035",
+    "title": "Financial and buyer/seller validation",
+    "priority": "P0",
+    "selectors": [
+      [
+        "tests/ui/test_transaction_page.py",
+        "test_negative_financial_submission"
+      ],
+      [
+        "tests/ui/test_transaction_page.py",
+        "test_negative_same_client_both_roles"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-036",
+    "title": "Form 6 draft",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/happy_path/test_hp_009_forms.py",
+        "test_hp_009_form_draft_reopen"
+      ]
+    ],
+    "gap": "",
+    "parameter": "Form 6"
+  },
+  {
+    "id": "CR-037",
+    "title": "Form 6A draft",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/happy_path/test_hp_009_forms.py",
+        "test_hp_009_form_draft_reopen"
+      ]
+    ],
+    "gap": "",
+    "parameter": "Form 6A"
+  },
+  {
+    "id": "CR-038",
+    "title": "Form signing and PDF",
+    "priority": "P0",
+    "selectors": [
+      [
+        "tests/ui/forms/test_forms_signature_page.py",
+        "test_positive_save_drawn_signature"
+      ],
+      [
+        "tests/ui/forms/test_forms_functional_page.py",
+        "test_positive_download_valid_pdf"
+      ]
+    ],
+    "gap": "End-to-end client signing and completed status not established."
+  },
+  {
+    "id": "CR-039",
+    "title": "User creation and assigned role",
+    "priority": "P0",
+    "selectors": [
+      [
+        "tests/happy_path/test_hp_007_user_management.py",
+        "test_hp_007_add_user_and_verify_record"
+      ]
+    ],
+    "gap": "New user activation and effective permissions not established."
+  },
+  {
+    "id": "CR-040",
+    "title": "Activity audit trail",
+    "priority": "P0",
+    "selectors": [
+      [
+        "tests/ui/settings/test_activity_logs_page.py",
+        "test_positive_activity_search_by_client_id"
+      ],
+      [
+        "tests/ui/settings/test_activity_logs_page.py",
+        "test_positive_activity_modal_description_matches_row"
+      ]
+    ],
+    "gap": "Correlation to a newly executed critical action not established."
+  },
+  {
+    "id": "CR-041",
+    "title": "Negative blank email blank password",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/ui/login/test_login_page.py",
+        "test_negative_blank_email_blank_password"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-042",
+    "title": "Negative valid email blank password",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/ui/login/test_login_page.py",
+        "test_negative_valid_email_blank_password"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-043",
+    "title": "Negative unregistered email",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/ui/login/test_login_page.py",
+        "test_negative_unregistered_email"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-044",
+    "title": "Negative password not in url",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/ui/login/test_login_page.py",
+        "test_negative_password_not_in_url"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-045",
+    "title": "Password characters masked",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/ui/login/test_login_page.py",
+        "test_password_characters_masked"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-046",
+    "title": "Negative direct home access without login",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/ui/login/test_login_page.py",
+        "test_negative_direct_home_access_without_login"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-047",
+    "title": "Positive individual gap resume exact pending client",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/ui/test_individual_onboarding_functional_gaps.py",
+        "test_positive_individual_gap_resume_exact_pending_client"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-048",
+    "title": "Negative individual gap pending client navigation isolation",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/ui/test_individual_onboarding_functional_gaps.py",
+        "test_negative_individual_gap_pending_client_navigation_isolation"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-049",
+    "title": "Negative individual gap process access after logout",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/ui/test_individual_onboarding_functional_gaps.py",
+        "test_negative_individual_gap_process_access_after_logout"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-050",
+    "title": "Positive entity gap resume exact pending client",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/ui/test_entity_onboarding_functional_gaps.py",
+        "test_positive_entity_gap_resume_exact_pending_client"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-051",
+    "title": "Negative entity gap pending navigation isolation",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/ui/test_entity_onboarding_functional_gaps.py",
+        "test_negative_entity_gap_pending_navigation_isolation"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-052",
+    "title": "Positive entity gap tab roundtrip identity",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/ui/test_entity_onboarding_functional_gaps.py",
+        "test_positive_entity_gap_tab_roundtrip_identity"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-053",
+    "title": "Negative entity gap process access after logout",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/ui/test_entity_onboarding_functional_gaps.py",
+        "test_negative_entity_gap_process_access_after_logout"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-054",
+    "title": "Positive entity profile exact identity after reload",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/ui/test_entity_profile_documents_risk_gaps.py",
+        "test_positive_entity_profile_exact_identity_after_reload"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-055",
+    "title": "Negative entity profile direct access after logout",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/ui/test_entity_profile_documents_risk_gaps.py",
+        "test_negative_entity_profile_direct_access_after_logout"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-056",
+    "title": "Positive entity documents upload reload",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/ui/test_entity_profile_documents_risk_gaps.py",
+        "test_positive_entity_documents_upload_reload"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-057",
+    "title": "Positive entity risk saved state after reload",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/ui/test_entity_profile_documents_risk_gaps.py",
+        "test_positive_entity_risk_saved_state_after_reload"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-058",
+    "title": "Negative entity risk state after client switch",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/ui/test_entity_profile_documents_risk_gaps.py",
+        "test_negative_entity_risk_state_after_client_switch"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-059",
+    "title": "Positive entity ownership reload",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/ui/test_entity_remaining_gaps.py",
+        "test_positive_entity_ownership_reload"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-060",
+    "title": "Positive entity kyc reload",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/ui/test_entity_remaining_gaps.py",
+        "test_positive_entity_kyc_reload"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-061",
+    "title": "Negative entity screening client switch",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/ui/test_entity_remaining_gaps.py",
+        "test_negative_entity_screening_client_switch"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-062",
+    "title": "Negative entity activities nonexistent search",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/ui/test_entity_remaining_gaps.py",
+        "test_negative_entity_activities_nonexistent_search"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-063",
+    "title": "Negative pending search switch no stale rows",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/ui/test_listing_invitation_gaps.py",
+        "test_negative_pending_search_switch_no_stale_rows"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-064",
+    "title": "Negative profiles search switch no stale rows",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/ui/test_listing_invitation_gaps.py",
+        "test_negative_profiles_search_switch_no_stale_rows"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-065",
+    "title": "Negative invitation unsent draft after reload",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/ui/test_listing_invitation_gaps.py",
+        "test_negative_invitation_unsent_draft_after_reload"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-066",
+    "title": "Positive config state after navigation",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/ui/test_settings_functional_gaps.py",
+        "test_positive_config_state_after_navigation"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-067",
+    "title": "Negative settings direct access after logout",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/ui/test_settings_functional_gaps.py",
+        "test_negative_settings_direct_access_after_logout"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-068",
+    "title": "Negative activity client search switch",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/ui/test_settings_functional_gaps.py",
+        "test_negative_activity_client_search_switch"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-069",
+    "title": "Positive access control table schema roundtrip",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/ui/test_settings_functional_gaps.py",
+        "test_positive_access_control_table_schema_roundtrip"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-070",
+    "title": "Negative create transaction with zero amounts",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/ui/test_transaction_page.py",
+        "test_negative_create_transaction_with_zero_amounts"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-071",
+    "title": "Negative edit positive amounts to zero",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/ui/test_transaction_page.py",
+        "test_negative_edit_positive_amounts_to_zero"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-072",
+    "title": "Negative future date disabled",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/ui/test_transaction_page.py",
+        "test_negative_future_date_disabled"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-073",
+    "title": "Negative access after logout",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/ui/test_transaction_page.py",
+        "test_negative_access_after_logout"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-074",
+    "title": "Negative empty form is rejected",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/ui/test_transaction_page.py",
+        "test_negative_empty_form_is_rejected"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-075",
+    "title": "Negative screening access after logout",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/ui/screening/test_screening_security.py",
+        "test_negative_screening_access_after_logout"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-076",
+    "title": "Negative browser back after screening logout",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/ui/screening/test_screening_security.py",
+        "test_negative_browser_back_after_screening_logout"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-077",
+    "title": "Negative unsaved changes not persisted after reload",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/ui/profiles/individual/test_individual_risk_assessment_page.py",
+        "test_negative_unsaved_changes_not_persisted_after_reload"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-078",
+    "title": "Current saved selections match score and classification",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/ui/profiles/individual/test_individual_risk_assessment_page.py",
+        "test_current_saved_selections_match_score_and_classification"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-079",
+    "title": "Total score is sum of five selected factors",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/ui/profiles/individual/test_individual_risk_assessment_page.py",
+        "test_total_score_is_sum_of_five_selected_factors"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-080",
+    "title": "Negative access control after logout",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/ui/settings/test_access_control_page.py",
+        "test_negative_access_control_after_logout"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-081",
+    "title": "Negative edit user unsaved role not persisted",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/ui/settings/test_access_control_page.py",
+        "test_negative_edit_user_unsaved_role_not_persisted"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-082",
+    "title": "Positive activity client id and date filters",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/ui/settings/test_activity_logs_page.py",
+        "test_positive_activity_client_id_and_date_filters"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-083",
+    "title": "Main navigation, including collapsed sidebar",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/ui/sidebar/test_sidebar_page.py",
+        "test_positive_main_navigation"
+      ],
+      [
+        "tests/ui/sidebar/test_sidebar_page.py",
+        "test_positive_settings_navigation"
+      ],
+      [
+        "tests/ui/sidebar/test_sidebar_page.py",
+        "test_positive_collapsed_main_navigation"
+      ],
+      [
+        "tests/ui/sidebar/test_sidebar_page.py",
+        "test_positive_collapsed_settings_navigation"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-084",
+    "title": "Dashboard document links and expiry integrity",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/ui/dashboard/test_dashboard_page.py",
+        "test_negative_documents_client_links_match_ids"
+      ],
+      [
+        "tests/ui/dashboard/test_dashboard_page.py",
+        "test_negative_documents_have_valid_uploaded_and_expiry_dates"
+      ],
+      [
+        "tests/ui/dashboard/test_dashboard_page.py",
+        "test_document_client_type_links_are_valid"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-085",
+    "title": "Notification and theme round trip",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/ui/header/test_header_page.py",
+        "test_positive_notification_switch_to_read"
+      ],
+      [
+        "tests/ui/header/test_header_page.py",
+        "test_positive_notification_switch_to_unread"
+      ],
+      [
+        "tests/ui/header/test_header_page.py",
+        "test_positive_theme_switch_back"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-086",
+    "title": "Invitation required data and draft isolation",
+    "priority": "P0",
+    "selectors": [
+      [
+        "tests/ui/header/test_header_page.py",
+        "test_negative_invite_empty_form_submission"
+      ],
+      [
+        "tests/ui/header/test_header_page.py",
+        "test_negative_individual_cancel_discards_draft"
+      ],
+      [
+        "tests/ui/header/test_header_page.py",
+        "test_negative_entity_cancel_discards_draft"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-087",
+    "title": "Onboarding role validation and entity pending creation",
+    "priority": "P0",
+    "selectors": [
+      [
+        "tests/ui/onboarding/test_main_onboarding_page.py",
+        "test_negative_individual_proceed_without_role"
+      ],
+      [
+        "tests/ui/onboarding/test_main_onboarding_page.py",
+        "test_positive_entity_create_and_verify_pending_record"
+      ],
+      [
+        "tests/ui/onboarding/test_main_onboarding_page.py",
+        "test_negative_unsubmitted_client_not_in_pending"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-088",
+    "title": "Pending search resets pagination (known defect; retain expected behavior)",
+    "priority": "P0",
+    "selectors": [
+      [
+        "tests/ui/onboarding/test_pending_onboarding_page.py",
+        "test_positive_search_resets_pagination"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-089",
+    "title": "Pending exact search, filtering and pagination integrity",
+    "priority": "P0",
+    "selectors": [
+      [
+        "tests/ui/onboarding/test_pending_onboarding_page.py",
+        "test_positive_search_by_reference_id"
+      ],
+      [
+        "tests/ui/onboarding/test_pending_onboarding_page.py",
+        "test_positive_analyst_filter_records"
+      ],
+      [
+        "tests/ui/onboarding/test_pending_onboarding_page.py",
+        "test_positive_combined_search_and_analyst_filter"
+      ],
+      [
+        "tests/ui/onboarding/test_pending_onboarding_page.py",
+        "test_negative_duplicate_records_across_pages"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-090",
+    "title": "Individual verification persisted data",
+    "priority": "P0",
+    "selectors": [
+      [
+        "tests/ui/profiles/individual/test_individual_verification_page.py",
+        "test_verification_survives_reload"
+      ],
+      [
+        "tests/ui/profiles/individual/test_individual_verification_page.py",
+        "test_switch_away_and_back"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-091",
+    "title": "Individual document upload, rejection and cancel/delete protection",
+    "priority": "P0",
+    "selectors": [
+      [
+        "tests/ui/profiles/individual/test_individual_documents_page.py",
+        "test_valid_upload_persists_and_cleanup"
+      ],
+      [
+        "tests/ui/profiles/individual/test_individual_documents_page.py",
+        "test_invalid_file_does_not_persist"
+      ],
+      [
+        "tests/ui/profiles/individual/test_individual_documents_page.py",
+        "test_delete_cancel_preserves_document"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-092",
+    "title": "Entity documents upload validation and review",
+    "priority": "P0",
+    "selectors": [
+      [
+        "tests/ui/test_entity_documents_functional_page.py",
+        "test_bulk_rejects_file_larger_than_10mb"
+      ],
+      [
+        "tests/ui/test_entity_documents_functional_page.py",
+        "test_bulk_rejects_unsupported_extension"
+      ],
+      [
+        "tests/ui/test_entity_documents_functional_page.py",
+        "test_upload_all_reaches_review_without_paying"
+      ],
+      [
+        "tests/ui/test_entity_documents_functional_page.py",
+        "test_delete_cancel_preserves_named_qa_file"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-093",
+    "title": "Entity consent document download and preview",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/ui/test_entity_documents_functional_page.py",
+        "test_verify_consent_letter_preview_opens_and_closes"
+      ],
+      [
+        "tests/ui/test_entity_documents_functional_page.py",
+        "test_verify_download_existing_consent_letter"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-094",
+    "title": "Individual KYC save, reload and discarded changes",
+    "priority": "P0",
+    "selectors": [
+      [
+        "tests/ui/profiles/individual/test_individual_kyc_page.py",
+        "test_positive_kyc_functional_save_and_restore"
+      ],
+      [
+        "tests/ui/profiles/individual/test_individual_kyc_page.py",
+        "test_negative_kyc_functional_unsaved_changes_not_persisted"
+      ],
+      [
+        "tests/ui/profiles/individual/test_individual_kyc_page.py",
+        "test_positive_kyc_final_address_save_restore"
+      ],
+      [
+        "tests/ui/profiles/individual/test_individual_kyc_page.py",
+        "test_positive_kyc_final_nationality_country_save_restore"
+      ],
+      [
+        "tests/ui/profiles/individual/test_individual_kyc_page.py",
+        "test_positive_kyc_final_wealth_save_restore"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-095",
+    "title": "Entity risk score and Low/Medium/High classification",
+    "priority": "P0",
+    "selectors": [
+      [
+        "tests/ui/test_entity_sections_functional_page.py",
+        "test_risk_score_and_classification"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-096",
+    "title": "Individual risk persistence and recalculation",
+    "priority": "P0",
+    "selectors": [
+      [
+        "tests/ui/profiles/individual/test_individual_risk_assessment_page.py",
+        "test_save_risk_scenario_and_verify_after_reload"
+      ],
+      [
+        "tests/ui/profiles/individual/test_individual_risk_assessment_page.py",
+        "test_save_existing_values_does_not_change_risk"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-097",
+    "title": "Profiles search, pagination and Excel reconciliation",
+    "priority": "P0",
+    "selectors": [
+      [
+        "tests/ui/profiles/test_profiles_page.py",
+        "test_search_by_client_id"
+      ],
+      [
+        "tests/ui/profiles/test_profiles_page.py",
+        "test_search_by_name"
+      ],
+      [
+        "tests/ui/profiles/test_profiles_page.py",
+        "test_negative_search_no_unrelated_results"
+      ],
+      [
+        "tests/ui/profiles/test_profiles_page.py",
+        "test_pagination_all_pages_have_unique_client_ids"
+      ],
+      [
+        "tests/ui/profiles/test_profiles_page.py",
+        "test_excel_export_after_client_id_search"
+      ],
+      [
+        "tests/ui/profiles/test_profiles_page.py",
+        "test_excel_export_last_page"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-098",
+    "title": "Individual profile activities search and export; no incorrect Add Transaction",
+    "priority": "P0",
+    "selectors": [
+      [
+        "tests/ui/profiles/individual/test_individual_activities_page.py",
+        "test_negative_empty_search_does_not_restore_add_transaction"
+      ],
+      [
+        "tests/ui/profiles/individual/test_individual_activities_page.py",
+        "test_positive_export_xlsx_can_be_opened"
+      ],
+      [
+        "tests/ui/profiles/individual/test_individual_activities_page.py",
+        "test_positive_search_matches_existing_transaction_id_case_exact"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-099",
+    "title": "Transaction party and field persistence",
+    "priority": "P0",
+    "selectors": [
+      [
+        "tests/functions/test_transaction_functions.py",
+        "test_new_transaction_saves_buyer_and_seller"
+      ],
+      [
+        "tests/functions/test_transaction_functions.py",
+        "test_edit_property_address_is_saved"
+      ],
+      [
+        "tests/functions/test_transaction_functions.py",
+        "test_edit_property_type_is_saved"
+      ],
+      [
+        "tests/functions/test_transaction_functions.py",
+        "test_edit_payment_method_is_saved"
+      ],
+      [
+        "tests/functions/test_transaction_functions.py",
+        "test_edit_currency_is_saved"
+      ],
+      [
+        "tests/functions/test_transaction_functions.py",
+        "test_edit_contract_sale_value_is_saved"
+      ],
+      [
+        "tests/functions/test_transaction_functions.py",
+        "test_edit_deposit_amount_is_saved"
+      ],
+      [
+        "tests/functions/test_transaction_functions.py",
+        "test_edit_transaction_date_is_saved"
+      ],
+      [
+        "tests/functions/test_transaction_functions.py",
+        "test_cancel_edit_does_not_save"
+      ],
+      [
+        "tests/functions/test_transaction_functions.py",
+        "test_cancel_add_does_not_create_record"
+      ],
+      [
+        "tests/functions/test_transaction_functions.py",
+        "test_document_is_saved_with_transaction"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-100",
+    "title": "Transaction export content",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/ui/test_transaction_page.py",
+        "test_positive_export_excel_content"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-101",
+    "title": "Form 6/6A draft and PDF field accuracy",
+    "priority": "P0",
+    "selectors": [
+      [
+        "tests/ui/forms/test_forms_functional_page.py",
+        "test_positive_save_draft_and_reopen"
+      ],
+      [
+        "tests/ui/forms/test_forms_functional_page.py",
+        "test_positive_pdf_contains_client_name"
+      ],
+      [
+        "tests/ui/forms/test_forms_functional_page.py",
+        "test_positive_pdf_contains_property_address"
+      ],
+      [
+        "tests/ui/forms/test_forms_functional_page.py",
+        "test_positive_pdf_contains_licensee_name"
+      ],
+      [
+        "tests/ui/forms/test_forms_functional_page.py",
+        "test_positive_pdf_contains_commission"
+      ],
+      [
+        "tests/ui/forms/test_forms_functional_page.py",
+        "test_positive_pdf_contains_latest_values"
+      ],
+      [
+        "tests/ui/forms/test_forms_functional_page.py",
+        "test_negative_download_pdf_clears_form_data"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-102",
+    "title": "Form signature cancellation and unapproved recipient protection",
+    "priority": "P0",
+    "selectors": [
+      [
+        "tests/ui/forms/test_forms_signature_page.py",
+        "test_negative_cancel_unsaved_signature"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-103",
+    "title": "Form signature recipient safety",
+    "priority": "P0",
+    "selectors": [
+      [
+        "tests/ui/forms/test_forms_functional_page.py",
+        "test_negative_unapproved_signature_recipient"
+      ],
+      [
+        "tests/ui/forms/test_forms_functional_page.py",
+        "test_negative_missing_approved_signature_recipients"
+      ]
+    ],
+    "gap": "These test local protections; do not establish actual client signing."
+  },
+  {
+    "id": "CR-104",
+    "title": "Screening match resolution persistence",
+    "priority": "P0",
+    "selectors": [
+      [
+        "tests/ui/screening/test_screening_resolution_persistence.py",
+        "test_positive_resolution_persists_after_refresh"
+      ],
+      [
+        "tests/ui/screening/test_screening_resolution_persistence.py",
+        "test_positive_resolution_category_count_persistence"
+      ],
+      [
+        "tests/ui/screening/test_screening_resolution_persistence.py",
+        "test_negative_unsaved_resolution_not_persisted"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-105",
+    "title": "Daily screening search by name and profile ID",
+    "priority": "P0",
+    "selectors": [
+      [
+        "tests/ui/screening/test_screening_daily_page.py",
+        "test_positive_daily_search_by_name"
+      ],
+      [
+        "tests/ui/screening/test_screening_daily_page.py",
+        "test_positive_daily_search_by_profile_id"
+      ],
+      [
+        "tests/ui/screening/test_screening_daily_page.py",
+        "test_positive_daily_clear_search"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-106",
+    "title": "Screening mandatory name and client search",
+    "priority": "P0",
+    "selectors": [
+      [
+        "tests/ui/screening/test_screening_page.py",
+        "test_negative_blank_name_analyze_rejected"
+      ],
+      [
+        "tests/ui/screening/test_screening_page.py",
+        "test_positive_client_search_existing_name"
+      ],
+      [
+        "tests/ui/screening/test_screening_page.py",
+        "test_negative_client_search_nonexistent_name"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-107",
+    "title": "Activity log filtering and Excel content",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/ui/settings/test_activity_logs_page.py",
+        "test_positive_activity_all_filters_combined"
+      ],
+      [
+        "tests/ui/settings/test_activity_logs_page.py",
+        "test_positive_activity_excel_client_id_filter"
+      ],
+      [
+        "tests/ui/settings/test_activity_logs_page.py",
+        "test_positive_activity_excel_combined_filters"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-108",
+    "title": "User required data and cancellation protection",
+    "priority": "P0",
+    "selectors": [
+      [
+        "tests/ui/settings/test_access_control_page.py",
+        "test_negative_add_user_empty_form"
+      ],
+      [
+        "tests/ui/settings/test_access_control_page.py",
+        "test_negative_cancelled_user_not_added_to_table"
+      ],
+      [
+        "tests/ui/settings/test_access_control_page.py",
+        "test_negative_edit_user_cancelled_name_not_saved"
+      ],
+      [
+        "tests/ui/settings/test_access_control_page.py",
+        "test_negative_cancelled_invitation_delete_preserves_record"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-109",
+    "title": "Tenant config switch persistence and restoration",
+    "priority": "P0",
+    "selectors": [
+      [
+        "tests/ui/settings/test_config_page.py",
+        "test_positive_config_switch_state_and_persistence"
+      ],
+      [
+        "tests/ui/settings/test_config_page.py",
+        "test_positive_saved_validity_persists"
+      ],
+      [
+        "tests/ui/settings/test_config_page.py",
+        "test_positive_reminder_switch_persistence"
+      ],
+      [
+        "tests/ui/settings/test_config_page.py",
+        "test_positive_unsaved_validity_discarded"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-110",
+    "title": "Profile settings reload and protected access (no personal data changes)",
+    "priority": "P1",
+    "selectors": [
+      [
+        "tests/ui/settings/test_profile_settings_page.py",
+        "test_positive_reload"
+      ],
+      [
+        "tests/ui/settings/test_profile_settings_page.py",
+        "test_negative_direct_access_without_login"
+      ],
+      [
+        "tests/ui/settings/test_profile_settings_page.py",
+        "test_negative_access_after_logout"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-111",
+    "title": "Invitation email delivery and consent cabinet",
+    "priority": "P0",
+    "selectors": [
+      [
+        "tests/ui/header/test_invitation_e2e.py",
+        "test_positive_invitation_email_and_temporary_login"
+      ],
+      [
+        "tests/ui/header/test_invitation_e2e.py",
+        "test_positive_entity_consent_letter_cabinet"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-112",
+    "title": "Entity invitation sandbox payment success and recovery",
+    "priority": "P0",
+    "selectors": [
+      [
+        "tests/ui/header/test_invitation_e2e.py",
+        "test_positive_entity_complete_invitation_e2e"
+      ],
+      [
+        "tests/ui/header/test_invitation_e2e.py",
+        "test_negative_entity_fraudulent_payment"
+      ],
+      [
+        "tests/ui/header/test_invitation_e2e.py",
+        "test_positive_entity_3ds_popup_and_cancel"
+      ],
+      [
+        "tests/ui/header/test_invitation_e2e.py",
+        "test_negative_entity_cancel_payment"
+      ],
+      [
+        "tests/ui/header/test_invitation_e2e.py",
+        "test_positive_entity_retry_after_decline"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-113",
+    "title": "Individual invitation sandbox payment success and recovery (camera)",
+    "priority": "P0",
+    "selectors": [
+      [
+        "tests/ui/header/test_invitation_e2e.py",
+        "test_positive_individual_camera_complete_invitation_e2e"
+      ],
+      [
+        "tests/ui/header/test_invitation_e2e.py",
+        "test_negative_individual_camera_declined_payment"
+      ],
+      [
+        "tests/ui/header/test_invitation_e2e.py",
+        "test_negative_individual_camera_fraudulent_payment"
+      ],
+      [
+        "tests/ui/header/test_invitation_e2e.py",
+        "test_positive_individual_camera_3ds_popup_and_cancel"
+      ],
+      [
+        "tests/ui/header/test_invitation_e2e.py",
+        "test_negative_individual_camera_cancel_payment"
+      ],
+      [
+        "tests/ui/header/test_invitation_e2e.py",
+        "test_positive_individual_camera_retry_after_decline"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-114",
+    "title": "Duplicate and invalid invitation validation",
+    "priority": "P0",
+    "selectors": [
+      [
+        "tests/ui/header/test_invite_client_page.py",
+        "test_negative_duplicate_invitation"
+      ],
+      [
+        "tests/ui/header/test_invite_client_page.py",
+        "test_negative_invalid_email"
+      ]
+    ],
+    "gap": ""
+  },
+  {
+    "id": "CR-115",
+    "title": "Authenticated cross-tenant isolation",
+    "priority": "P0",
+    "selectors": [],
+    "gap": "Use two approved synthetic tenants; verify foreign record access is denied through UI and API. No dedicated cross-tenant assertion established."
+  },
+  {
+    "id": "CR-116",
+    "title": "OTP validity, expiry and replay",
+    "priority": "P0",
+    "selectors": [],
+    "gap": "Verify valid, invalid, expired and previously used OTP through approved private test mailbox."
+  },
+  {
+    "id": "CR-117",
+    "title": "Risk approval by authorized role",
+    "priority": "P0",
+    "selectors": [],
+    "gap": "Verify approval/rejection, signature persistence and unauthorized role rejection for both client types."
+  },
+  {
+    "id": "CR-118",
+    "title": "Configuration dependent behavior including Source of Wealth",
+    "priority": "P0",
+    "selectors": [],
+    "gap": "Verify switch states affect client portal, Forms and property listing as required; restore baseline."
+  },
+  {
+    "id": "CR-119",
+    "title": "Ongoing screening removal",
+    "priority": "P0",
+    "selectors": [],
+    "gap": "Verify removal from Daily Screening survives reload and applies to the exact selected profile; dedicated persistence evidence required."
+  },
+  {
+    "id": "CR-120",
+    "title": "New user activation and effective permissions",
+    "priority": "P0",
+    "selectors": [],
+    "gap": "Verify approved invitation/activation, login and permission changes; never use a public staff mailbox."
+  },
+  {
+    "id": "CR-121",
+    "title": "Complete entity KYC, ownership and final completion",
+    "priority": "P0",
+    "selectors": [],
+    "gap": "Create disposable entity, save KYC/ownership, assess risk and complete same record; verify completed profile."
+  },
+  {
+    "id": "CR-122",
+    "title": "Full Form 6/6A signing lifecycle",
+    "priority": "P0",
+    "selectors": [],
+    "gap": "Send only to controlled synthetic recipients, sign, verify completed listing and signed PDF."
+  },
+  {
+    "id": "CR-123",
+    "title": "Payment idempotency and submission retry",
+    "priority": "P0",
+    "selectors": [],
+    "gap": "Verify repeated submission/refresh cannot duplicate charge or profile, using sandbox only."
+  },
+  {
+    "id": "CR-124",
+    "title": "Audit event correlation",
+    "priority": "P0",
+    "selectors": [],
+    "gap": "Verify newly executed create/edit/approval event matches actor, record, action and time."
+  },
+  {
+    "id": "CR-125",
+    "title": "Independent OCR and face verification accuracy",
+    "priority": "P0",
+    "selectors": [],
+    "gap": "Use approved identity fixtures and real camera as applicable; compare expected fields and mismatch handling."
+  },
+  {
+    "id": "CR-126",
+    "title": "Pending resume and final completion for both client types",
+    "priority": "P0",
+    "selectors": [],
+    "gap": "Resume known pending references, finish remaining steps and verify same references appear in completed profiles."
+  }
+]

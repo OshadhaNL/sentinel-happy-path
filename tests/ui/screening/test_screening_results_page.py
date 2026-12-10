@@ -4,7 +4,7 @@ import re
 import uuid
 import pytest
 from playwright.sync_api import expect
-from pages.loginPage import LoginPage
+from pages.login.loginPage import LoginPage
 from pages.screening.screeningPage import ScreeningPage
 from pages.screening.screeningResultsPage import ScreeningResultsPage
 

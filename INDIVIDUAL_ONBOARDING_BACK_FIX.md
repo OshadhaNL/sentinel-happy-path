@@ -1,0 +1,1 @@
+Back from a pending client must return to step=pending. Both transitions now assert that route and the pending search field. Existing shared page object and other tests unchanged. Syntax checked; live execution pending.

@@ -1,0 +1,1 @@
+Matches manual sidebar navigation before logout. One Back action; original denial assertions retained. Direct navigation history scenario is not equivalent and remains unverified. Live browser retest required.

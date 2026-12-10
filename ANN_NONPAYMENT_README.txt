@@ -1,0 +1,4 @@
+Ann non-payment execution update (partial, source checked only).
+Extract over the existing project. Keep tenant JSON, .env, reports and test_data.
+Run retry-skipped using report 20261207_211708_209640, NOT the 38-test retry report.
+Exact known synthetic profiles must both be present in My Files, match the logged-in owner and have unique names in All Files. Otherwise dependent writes skip. Transaction and form/user tests can leave synthetic records; no general cleanup is implemented. Mailinator invitations use synthetic identities only. Payment and camera-dependent tests remain blocked. Entity write fixtures, screening resolution fixtures, some draft and configuration workflows remain unresolved. No live execution or full collection was performed. Preserve the known pagination failure. Do not treat skipped cases as passed.

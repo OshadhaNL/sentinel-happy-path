@@ -1,0 +1,1 @@
+Chinese label mapping corrected based on reported UI. Plus-email and document count assertions retained; diagnostics added on failure. Logout tests unchanged. Live verification pending. No business rules changed. Only three modified files included. Diagnostic button text may contain QA data; review logs before sharing.

@@ -1,3 +1,4 @@
+from config.tenant_loader import tenant_text, tenant_data
 from uuid import uuid4
 import pytest
 
@@ -11,7 +12,7 @@ ACCESS_CONTROL_DESCRIPTION = (
     "Manages user permissions and system access levels."
 )
 
-ACCESS_CONTROL_ROUTE = "/nolimit/app/access-control"
+ACCESS_CONTROL_ROUTE = tenant_text("/nolimit/app/access-control")
 
 
 # ==============================================

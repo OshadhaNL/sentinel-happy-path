@@ -1,3 +1,4 @@
+from config.tenant_loader import tenant_text, tenant_data
 import os
 import re
 from urllib.parse import urlsplit
@@ -5,8 +6,8 @@ from urllib.parse import urlsplit
 import pytest
 from playwright.sync_api import Page, Browser, expect
 
-from pages.loginPage import LoginPage
-from pages.homePage import HomePage
+from pages.login.loginPage import LoginPage
+from pages.home.homePage import HomePage
 
 
 @pytest.mark.ui
@@ -24,8 +25,9 @@ class TestHomePage:
         self.login_page.enter_email(self.email)
         self.login_page.enter_password(self.password)
         self.login_page.click_login()
-        expect(page).to_have_url(re.compile(r'.*/nolimit/app/home/?$'))
+        expect(page).to_have_url(re.compile(tenant_text(r'.*/nolimit/app/home/?$')), timeout=60000)
         self.home_page = HomePage(page)
+        self.home_page.verify_home_visible()
 
     def test_welcome_heading(self):
         self.home_page.verify_welcome_heading()
@@ -50,7 +52,7 @@ class TestHomePage:
         from urllib.parse import urlsplit
 
         parts = urlsplit(self.page.url)
-        home_url = f"{parts.scheme}://{parts.netloc}/nolimit/app/home"
+        home_url = tenant_text(f"{parts.scheme}://{parts.netloc}/nolimit/app/home")
 
         # Perform logout
         self.home_page.logout()
@@ -79,10 +81,7 @@ class TestHomePage:
                 wait_until="domcontentloaded"
             )
 
-            expect(new_page).to_have_url(
-                re.compile(r".*/nolimit/login/?$"),
-                timeout=15000
-            )
+            HomePage(new_page).verify_logged_out()
 
             print("Fresh tab: protected route blocked")
 
@@ -105,49 +104,98 @@ class TestHomePage:
         self.page.go_back(wait_until="domcontentloaded")
 
         # Verify protected Home page is not accessible
-        self.home_page.verify_login_page()
+        self.home_page.verify_logged_out()
 
     def _home_url(self):
         parts = urlsplit(self.page.url)
-        return f'{parts.scheme}://{parts.netloc}/nolimit/app/home'
+        return tenant_text(f'{parts.scheme}://{parts.netloc}/nolimit/app/home')
 
     def test_negative_cancel_logout_keeps_user_logged_in(self):
         self.home_page.click_logout()
         self.home_page.cancel_logout()
 
         expect(self.page).to_have_url(
-            re.compile(r".*/nolimit/app/home/?$")
+            re.compile(tenant_text(r".*/nolimit/app/home/?$"))
         )
 
-        self.home_page.verify_welcome_heading()
+        self.home_page.verify_authenticated_home(self.email)
+
+    def test_positive_home_container_visible(self):
+        expect(self.home_page.home_page).to_be_visible()
+
+    def test_positive_navbar_account_details(self):
+        expect(self.home_page.navbar).to_be_visible()
+        expect(self.home_page.nav_account_name).to_be_visible()
+        expect(self.home_page.nav_account_name).not_to_be_empty()
+        self.home_page.verify_account_email(self.email)
+
+    def test_positive_welcome_name_matches_account_name(self):
+        expect(self.home_page.nav_account_name).not_to_be_empty()
+        name = self.home_page.nav_account_name.inner_text().strip()
+        assert name, "Account name is blank"
+        expect(self.home_page.username).to_have_text(name)
+
+    def test_positive_logout_button_available(self):
+        expect(self.home_page.logout_button).to_be_visible()
+        expect(self.home_page.logout_button).to_be_enabled()
+
+    def test_positive_logout_dialog_controls(self):
+        self.home_page.click_logout()
+        self.home_page.verify_logout_dialog_controls()
+        self.home_page.cancel_logout()
+
+    def test_positive_confirm_logout_redirects_to_login(self):
+        self.home_page.logout()
+        self.home_page.verify_logged_out()
+
+    def test_positive_home_reload_preserves_session(self):
+        self.page.reload(wait_until="domcontentloaded")
+        self.home_page.verify_authenticated_home(self.email)
+
+    def test_positive_direct_home_navigation_preserves_session(self):
+        self.page.goto(self._home_url(), wait_until="domcontentloaded")
+        self.home_page.verify_authenticated_home(self.email)
+
+    def test_positive_logout_then_login_again(self):
+        self.home_page.logout()
+        self.login_page.login(self.email, self.password)
+        self.home_page.verify_authenticated_home(self.email)
+
+    def test_negative_cancel_logout_then_reload(self):
+        self.home_page.click_logout()
+        self.home_page.cancel_logout()
+        self.page.reload(wait_until="domcontentloaded")
+        self.home_page.verify_authenticated_home(self.email)
 
 @pytest.mark.ui
 class TestHomePageUnauthenticated:
     # Do not use the login fixture here: these tests require a fresh session.
     @pytest.fixture(autouse=True)
-    def setup_unauthenticated(self, browser: Browser, base_url: str):
-        self.context = browser.new_context()
+    def setup_unauthenticated(self, browser: Browser, browser_context_args, base_url: str):
+        options = dict(browser_context_args)
+        options.pop("storage_state", None)
+        self.context = browser.new_context(**options)
         self.page = self.context.new_page()
         self.base_url = base_url
         yield
         self.context.close()
 
     @pytest.mark.parametrize('route', [
-        pytest.param('/nolimit/app/home', id='home'),
-        pytest.param('/nolimit/app/dashboard', id='dashboard'),
+        pytest.param(tenant_text('/nolimit/app/home'), id='home'),
+        pytest.param(tenant_text('/nolimit/app/dashboard'), id='dashboard'),
     ])
     def test_negative_protected_routes_require_login(self, route):
         parts = urlsplit(self.base_url)
         target = f'{parts.scheme}://{parts.netloc}{route}'
         self.page.goto(target, wait_until='domcontentloaded')
         home_page = HomePage(self.page)
-        home_page.verify_login_page()
-        expect(home_page.home_page).to_have_count(0)
+        home_page.verify_logged_out()
 
     def test_negative_unauthenticated_home_reload_stays_protected(self):
         parts = urlsplit(self.base_url)
-        target = f'{parts.scheme}://{parts.netloc}/nolimit/app/home'
+        target = tenant_text(f'{parts.scheme}://{parts.netloc}/nolimit/app/home')
         self.page.goto(target, wait_until='domcontentloaded')
+        HomePage(self.page).verify_logged_out()
         self.page.reload(wait_until='domcontentloaded')
-        HomePage(self.page).verify_protected_home_not_accessible()
+        HomePage(self.page).verify_logged_out()
 

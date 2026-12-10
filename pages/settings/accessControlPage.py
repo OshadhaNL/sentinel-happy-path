@@ -1,3 +1,4 @@
+from config.tenant_loader import tenant_text, tenant_data
 import re
 
 from playwright.sync_api import Page, expect
@@ -8,7 +9,7 @@ from pages.settings.settingsPage import SettingsPage
 class AccessControlPage(SettingsPage):
 
     PAGE_NAME = "Access Control"
-    PAGE_ROUTE = "/nolimit/app/access-control"
+    PAGE_ROUTE = tenant_text("/nolimit/app/access-control")
 
     DESCRIPTION = (
         "Manages user permissions and system access levels."
@@ -653,9 +654,19 @@ class AccessControlPage(SettingsPage):
 
         row.locator("span.table-link").click()
 
-        expect(
-            self.edit_user_modal
-        ).to_be_visible()
+        expect(self.edit_user_modal).to_be_visible(
+            timeout=15000
+        )
+
+        expect(self.edit_first_name).not_to_have_value(
+            "",
+            timeout=15000,
+        )
+
+        expect(self.edit_email).to_have_value(
+            values[3],
+            timeout=15000,
+        )
 
         return {
             "name": values[1],
@@ -827,18 +838,57 @@ class AccessControlPage(SettingsPage):
             )
         )
 
-    def open_delete_invitation(self, row_index=0):
+    def open_delete_invitation(self, row_index=0, target_row=None):
 
         self.require_rows()
 
-        self.rows.nth(row_index).locator(
+        row = (
+            target_row
+            if target_row is not None
+            else self.rows.nth(row_index)
+        )
+
+        expect(row).to_have_count(1)
+        expect(row).to_be_visible()
+
+        delete_button = row.locator(
             "button:has(i.fa-trash-alt)"
-        ).click()
+        )
 
-        expect(
-            self.delete_invite_modal
-        ).to_be_visible()
+        expect(delete_button).to_have_count(1)
+        expect(delete_button).to_be_enabled()
 
+        # Wait for the exact row to settle after asynchronous table hydration.
+        # Never force a click or fall back to another row.
+        self.wait_for_table()
+        expect(row).to_have_count(1, timeout=30000)
+        expect(delete_button).to_be_visible(timeout=30000)
+        delete_button.scroll_into_view_if_needed(timeout=30000)
+        delete_button.click(timeout=60000)
+
+        expect(self.delete_invite_modal).to_be_visible(
+            timeout=15000
+        )
+
+    def close_delete_invitation(self):
+
+        expect(self.delete_invite_modal).to_be_visible()
+
+        close_button = self.delete_invite_modal.locator(
+            ":scope > button.modal-z-close"
+        )
+
+        expect(close_button).to_have_count(1)
+        expect(close_button).to_be_visible()
+        expect(close_button).to_be_enabled()
+
+        close_button.click()
+
+        expect(self.delete_invite_modal).to_be_hidden(
+            timeout=15000
+        )
+
+        self.wait_for_table()
     def cancel_delete_invitation(self):
 
         self.delete_invite_modal.get_by_role(

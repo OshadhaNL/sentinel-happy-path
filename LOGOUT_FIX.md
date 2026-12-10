@@ -1,0 +1,2 @@
+# Logout synchronization
+Shared completion check waits for login UI, hidden navbar/dialog and up to 15 seconds for known accessToken/refreshToken storage keys to disappear. If keys remain, log that fact and still run the original protected-route checks. No authentication state is modified. No protected navigation is retried. Screening also checks Home and navbar are hidden. Root cause is not established; live browser and backend invalidation verification remain pending. Existing Home and Header callers now share the completion helper. Other three reviewed files unchanged.

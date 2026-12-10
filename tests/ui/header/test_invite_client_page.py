@@ -1,3 +1,4 @@
+import os
 
 import re
 import pytest
@@ -120,7 +121,7 @@ class TestInviteClientLanguage:
         )).to_be_visible()
 
         expect(invite_form.modal.get_by_text(
-            "expire 1 week", exact=False
+            re.compile(r"expire\s+[1-9]\d*\s+(?:minutes?|hours?|days?|weeks?|months?)\s+after the invite is sent", re.I)
         )).to_be_visible()
 
 
@@ -263,6 +264,7 @@ class TestInviteClientValidation:
         ), "Empty form did not show validation."
 
     @pytest.mark.parametrize("client_type", CLIENT_TYPES)
+    @pytest.mark.skipif(os.getenv("HEADER_ALLOW_INVITATION_WRITES") != "1", reason="Invitation writes disabled.")
     def test_negative_duplicate_invitation(
         self, invitation_write, client_type
     ):

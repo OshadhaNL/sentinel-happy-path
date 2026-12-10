@@ -1,3 +1,4 @@
+from config.tenant_loader import tenant_text, tenant_data
 import re
 
 from playwright.sync_api import Page, expect
@@ -692,7 +693,7 @@ class HeaderPage:
 
         expect(self.page).to_have_url(
             re.compile(
-                r".*/nolimit/login/?(?:[?#].*)?$"
+                tenant_text(r".*/nolimit/login/?(?:[?#].*)?$")
             ),
             timeout=self.TIMEOUT,
         )

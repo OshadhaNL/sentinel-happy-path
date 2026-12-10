@@ -1,3 +1,4 @@
+from config.tenant_loader import tenant_text, tenant_data
 import os
 import re
 
@@ -6,7 +7,7 @@ import pytest
 from urllib.parse import urlsplit
 from playwright.sync_api import expect
 
-from pages.loginPage import LoginPage
+from pages.login.loginPage import LoginPage
 from pages.header.inviteClientPage import InviteClientPage
 
 from tests.ui.header.invitation_test_data import (
@@ -37,7 +38,7 @@ def readonly_page(page, base_url):
     login.click_login()
 
     expect(page).to_have_url(
-        re.compile(r".*/nolimit/app/home/?$"),
+        re.compile(tenant_text(r".*/nolimit/app/home/?$")),
         timeout=60000,
     )
 
@@ -94,15 +95,15 @@ def invitation_write(invitation, request):
 def external_pages(browser):
     client_context = browser.new_context()
 
-    client_context.grant_permissions(
-        ["camera"],
-        origin=QA_ORIGIN
-    )
+    if os.getenv("SENTINEL_NO_REAL_CAMERA") != "1":
+        client_context.grant_permissions(["camera"], origin=QA_ORIGIN)
 
     client_page = client_context.new_page()
+    mail_context = browser.new_context()
 
     try:
-        yield client_page, client_page
+        yield mail_context.new_page(), client_page
 
     finally:
+        mail_context.close()
         client_context.close()

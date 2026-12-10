@@ -40,15 +40,31 @@ OPTIONAL = {
     'DASHBOARD_DOCUMENTS_ERROR_TEXT': '',
 }
 
+# The tenant runner has already loaded explicit data before importing this module.
+from config.tenant_loader import active, tenant_data
+if active():
+    ENTITY_READ_ID = tenant_data('TEST_ENTITY_CLIENT_ID', '')
+    INDIVIDUAL_READ_ID = tenant_data('TEST_INDIVIDUAL_CLIENT_ID', '')
+    ENTITY_WRITE_ID = tenant_data('TEST_ENTITY_WRITE_CLIENT_ID', '')
+    INDIVIDUAL_WRITE_ID = tenant_data('TEST_INDIVIDUAL_WRITE_CLIENT_ID', '')
+    CONNECTED_PARTY_ID = tenant_data('TEST_CONNECTED_PARTY_CLIENT_ID', '')
+    USER_EMAIL_DOMAIN = tenant_data('HAPPY_PATH_USER_EMAIL_DOMAIN', '')
+    SCREENING_NAME = tenant_data('SCREENING_TEST_NAME', '')
+    ALLOW_QA_WRITES = tenant_data('HAPPY_PATH_ALLOW_WRITES', '') == '1'
+    ALLOW_SCREENING = tenant_data('SCREENING_ALLOW_ANALYZE', '') == '1'
+    ALLOW_TEST_PAYMENT = tenant_data('HAPPY_PATH_ALLOW_TEST_PAYMENT', '') == '1'
+    ALLOW_CAMERA = tenant_data('HAPPY_PATH_ALLOW_CAMERA', '') == '1'
+
 def apply_defaults(base_url):
+    if active():
+        return
     url = urlsplit(base_url)
-    if (url.scheme, url.netloc) != ('https', 'sentinel-austrac-qa.northlark.com'):
+    if (url.scheme, url.netloc, url.path.rstrip('/')) != ('https', 'sentinel-austrac-qa.northlark.com', '/nolimit/login'):
         return
     values = dict(OPTIONAL)
     values.update({
         'TEST_ENTITY_CLIENT_ID': ENTITY_READ_ID,
         'TEST_INDIVIDUAL_CLIENT_ID': INDIVIDUAL_READ_ID,
-        'TEST_INDIVIDUAL_DOCUMENT_CLIENT_ID': INDIVIDUAL_READ_ID,
         'TEST_ENTITY_WRITE_CLIENT_ID': ENTITY_WRITE_ID,
         'TEST_INDIVIDUAL_WRITE_CLIENT_ID': INDIVIDUAL_WRITE_ID,
         'ACTIVITIES_WRITE_CLIENT_ID': INDIVIDUAL_WRITE_ID,

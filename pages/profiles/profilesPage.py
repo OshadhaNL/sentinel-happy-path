@@ -1,3 +1,4 @@
+from config.tenant_loader import tenant_text, tenant_data
 
 import re
 from datetime import date, timedelta
@@ -8,6 +9,8 @@ from playwright.sync_api import (
     expect,
     TimeoutError as PlaywrightTimeoutError,
 )
+
+from pages.sidebarPage import SidebarPage
 
 
 class ProfilesPage:
@@ -97,12 +100,10 @@ class ProfilesPage:
     # ==========================================
 
     def open_profiles(self):
-        self.page.get_by_role(
-            "link", name=re.compile("Profiles", re.I)
-        ).click()
-
-        expect(self.heading).to_be_visible(timeout=20000)
-        expect(self.table).to_be_visible(timeout=20000)
+        sidebar = SidebarPage(self.page)
+        sidebar.navigate_to("Profiles")
+        sidebar.assert_page_heading("Profiles")
+        self.wait_for_table()
 
     def verify_heading(self):
         expect(self.heading).to_be_visible()
@@ -407,6 +408,13 @@ class ProfilesPage:
         ).to_have_text(expected)
 
     def get_first_row_cells(self):
+        from config.tenant_loader import active
+        if active():
+            self.wait_for_table()
+            expect(self.rows.first.or_(self.table.locator('.ant-empty').first)).to_be_visible(timeout=20000)
+            if not self.rows.count() and self.table.locator('.ant-empty').first.is_visible():
+                import pytest
+                pytest.skip("BLOCKED: no profiles in current tenant")
         expect(self.rows.first).to_be_visible(
             timeout=20000
         )
@@ -449,31 +457,24 @@ class ProfilesPage:
                 timeout=20000
             )
 
-        records = []
-
-        for index in range(self.rows.count()):
-            cells = self.rows.nth(index).locator("td")
-
-            if cells.count() < 7:
-                continue
-
-            onboarded_by_raw = (
-                cells.nth(6).inner_text().strip()
-            )
-
-            records.append({
-                "client_id": cells.nth(0).inner_text().strip(),
-                "name": cells.nth(1).inner_text().strip(),
-                "type": cells.nth(2).inner_text().strip(),
-                "status": cells.nth(3).inner_text().strip(),
-                "onboarded_date": cells.nth(4).inner_text().strip(),
-                "risk_rating": cells.nth(5).inner_text().strip(),
-                "onboarded_by": self.normalize_onboarded_by(
-                    onboarded_by_raw
-                ),
-            })
-
-        return records
+        # Read a complete DOM snapshot before the table can refresh.
+        row_cells = self.rows.evaluate_all(
+            """rows => rows.map(row => Array.from(
+                row.cells, cell => cell.innerText.trim()
+            )).filter(cells => cells.length >= 7)"""
+        )
+        return [
+            {
+                "client_id": cells[0],
+                "name": cells[1],
+                "type": cells[2],
+                "status": cells[3],
+                "onboarded_date": cells[4],
+                "risk_rating": cells[5],
+                "onboarded_by": self.normalize_onboarded_by(cells[6]),
+            }
+            for cells in row_cells
+        ]
 
     def get_all_records(self):
         """
@@ -645,9 +646,9 @@ class ProfilesPage:
     def verify_verification_navigation(self, client_id):
         expect(self.page).to_have_url(
             re.compile(
-                r"/nolimit/app/profiles/"
+                tenant_text(r"/nolimit/app/profiles/"
                 r"(individual|entity)/process"
-                r"\?step=verification&client="
+                r"\?step=verification&client=")
                 + re.escape(client_id)
                 + r"(?:&.*)?$"
             ),
@@ -671,9 +672,32 @@ class ProfilesPage:
         return records
 
     def wait_for_search_to_settle(self):
-        # Ant Design loading indicator, when present.
-        spinner = self.table_wrapper.locator('.ant-spin-spinning')
-        expect(spinner).to_have_count(0, timeout=20000)
+        self.wait_for_table()
+
+    def wait_for_empty_search_results(self, timeout=20000):
+        """
+        Wait for a search with no matching profiles
+        to display an empty table.
+        """
+
+        expect(self.table).to_be_visible(timeout=timeout)
+
+        expect(self.rows).to_have_count(
+            0,
+            timeout=timeout
+        )
+
+        self.wait_for_table()
+
+        expect(self.rows).to_have_count(0)
+
+        empty_state = self.table_wrapper.locator(
+            ".ant-table-placeholder"
+        )
+
+        expect(empty_state).to_be_visible(
+            timeout=timeout
+        )
 
     def verify_table_row_integrity(self):
         from datetime import datetime
@@ -776,16 +800,25 @@ class ProfilesPage:
         self.pagination_control(direction).click()
         expect(self.pagination.locator('.ant-pagination-item-active')).not_to_have_text(
             str(old_page), timeout=20000)
-        self.wait_for_table()
-        # Wait for the row data to change, not only the pagination number.
-        import time
-        deadline = time.monotonic() + 20
-        while time.monotonic() < deadline:
-            ids = self.current_client_ids()
-            if ids and ids != old_ids:
-                return ids
-            self.page.wait_for_timeout(150)
-        raise AssertionError(f'Page changed from {old_page} but table records did not update')
+        # Pagination can update before the request has rendered the next rows.
+        try:
+            self.page.wait_for_function(
+                """previous => {
+                    const wrapper = document.querySelector('.table-scroll-wrapper .ant-table-wrapper');
+                    if (!wrapper || wrapper.querySelector('.ant-spin-spinning')) return false;
+                    const ids = Array.from(wrapper.querySelectorAll(
+                        'tbody tr.ant-table-row td:first-child'
+                    ), cell => cell.innerText.trim()).filter(Boolean);
+                    return ids.length > 0 && (
+                        ids.length !== previous.length || ids.some((id, index) => id !== previous[index])
+                    );
+                }""",
+                arg=old_ids,
+                timeout=20000,
+            )
+        except PlaywrightTimeoutError as error:
+            raise AssertionError(f'Page changed from {old_page} but table records did not update') from error
+        return self.current_client_ids()
 
     def set_date_range_text(self, start, end):
         """Input dates using the Ant Design date-field format shown in the UI."""
@@ -806,14 +839,18 @@ class ProfilesPage:
         self.wait_for_table()
 
     def wait_for_search_results(self, query, timeout_ms=20000):
-        """Wait until search results contain no unrelated records."""
-        import time
-        deadline = time.monotonic() + timeout_ms / 1000
-        while time.monotonic() < deadline:
-            self.wait_for_table()
-            records = self.get_current_page_records(allow_empty=True)
-            if all(query.casefold() in (r['client_id'] + ' ' + r['name']).casefold()
-                   for r in records):
-                return records
-            self.page.wait_for_timeout(200)
-        raise AssertionError(f'Search still shows unrelated records for {query!r}')
+        """Wait for the positive search results to finish rendering."""
+        self.page.wait_for_function(
+            """query => {
+                const wrapper = document.querySelector('.table-scroll-wrapper .ant-table-wrapper');
+                if (!wrapper || wrapper.querySelector('.ant-spin-spinning')) return false;
+                const rows = Array.from(wrapper.querySelectorAll('tbody tr.ant-table-row'));
+                return rows.length > 0 && rows.every(row => {
+                    const [id, name] = row.cells;
+                    return id && name && `${id.innerText} ${name.innerText}`.toLowerCase().includes(query);
+                });
+            }""",
+            arg=query.lower(),
+            timeout=timeout_ms,
+        )
+        return self.get_current_page_records()

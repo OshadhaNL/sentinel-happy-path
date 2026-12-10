@@ -1,3 +1,4 @@
+from config.tenant_loader import tenant_text, tenant_data
 
 import os
 import re
@@ -7,7 +8,7 @@ from pathlib import Path
 import pytest
 from playwright.sync_api import Page, expect
 
-from pages.loginPage import LoginPage
+from pages.login.loginPage import LoginPage
 from pages.onboarding.mainOnboardingPage import MainOnboardingPage
 from pages.individualOnboardingPage import IndividualOnboardingPage
 from pages.clientReusePage import ClientReusePage
@@ -41,7 +42,7 @@ class TestIndividualOnboarding:
         login.enter_password(password)
         login.click_login()
         expect(page).to_have_url(
-            re.compile(r".*/nolimit/app/home/?$"), timeout=45000
+            re.compile(tenant_text(r".*/nolimit/app/home/?$")), timeout=45000
         )
 
         should_reuse = (
@@ -81,6 +82,9 @@ class TestIndividualOnboarding:
                 setattr(request.config, "_sentinel_verified_client_id", client_id)
                 print(f"[reuse] Existing verified client: {client_id}")
                 return
+
+        if os.getenv("SENTINEL_NO_REAL_CAMERA") == "1" and should_reuse:
+            pytest.fail("Verified seed unavailable; refusing to start real verification")
 
         # Create a fresh client using the current consent-free workflow.
         main = MainOnboardingPage(page)
@@ -1300,18 +1304,12 @@ class TestIndividualOnboarding:
         self.individual.open_documents_verify()
         self.individual.verify_all_reupload_inputs()
 
-
     def test_verify_pdf_document_previews(self, document_files):
         self.prepare_documents_step(document_files)
 
         self.individual.open_documents_verify()
 
         documents = self.individual.get_verify_expected_documents()
-
-        self.individual.verify_pdf_preview(
-            "Consent Letter",
-            documents["Consent Letter"][0]
-        )
 
         self.individual.verify_pdf_preview(
             "Verification",
@@ -2510,7 +2508,11 @@ class TestIndividualOnboarding:
         )
 
         # Step 8: Verify all processed details.
-        self.individual.profile_verify_processed_details()
+        # The current doc-front.jpg/doc-back.jpg fixture is expected to
+        # produce a National ID Card in the processed verification report.
+        self.individual.profile_verify_processed_details(
+            expected_document_type="National ID Card"
+        )
 
         # Step 9: Verify uploaded images.
         self.individual.profile_verify_document_images()

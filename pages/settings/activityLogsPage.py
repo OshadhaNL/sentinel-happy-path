@@ -1,3 +1,4 @@
+from config.tenant_loader import tenant_text, tenant_data
 import re
 import time
 
@@ -12,7 +13,7 @@ from pages.settings.settingsPage import SettingsPage
 
 class ActivityLogsPage(SettingsPage):
 
-    PATH = "/nolimit/app/activity-logs"
+    PATH = tenant_text("/nolimit/app/activity-logs")
 
     HEADING = "Activity Logs"
 
@@ -301,8 +302,8 @@ class ActivityLogsPage(SettingsPage):
 
         expect(self.page).to_have_url(
             re.compile(
-                r".*/nolimit/app/activity-logs/?"
-                r"(?:[?#].*)?$"
+                tenant_text(r".*/nolimit/app/activity-logs/?"
+                r"(?:[?#].*)?$")
             ),
             timeout=self.TIMEOUT,
         )
@@ -403,6 +404,10 @@ class ActivityLogsPage(SettingsPage):
 
         values = cells.all_inner_texts()
 
+        return self._parse_row_values(values)
+
+    def _parse_row_values(self, values):
+
         # Support the observed leading empty column
         # as well as a six-column table.
 
@@ -423,10 +428,48 @@ class ActivityLogsPage(SettingsPage):
 
     def records(self):
 
-        return [
-            self.row_values(row)
-            for row in self.rows.all()
-        ]
+        # Read all cells atomically rather than resolving live nth locators
+        # individually while React replaces the filtered table rows.
+        previous = None
+        deadline = time.monotonic() + self.TIMEOUT / 1000
+        while time.monotonic() < deadline:
+            if self.loading.count():
+                previous = None
+            else:
+                snapshot = self.rows.evaluate_all(
+                    """rows => rows.map(row => ({
+                        key: row.getAttribute('data-row-key'),
+                        values: Array.from(row.cells, cell => cell.innerText)
+                    }))"""
+                )
+                if not self.loading.count() and (
+                    snapshot or self.empty_state.is_visible()
+                    or self.empty_message.is_visible()
+                ):
+                    if snapshot == previous:
+                        return [self._parse_row_values(row["values"])
+                                for row in snapshot]
+                    previous = snapshot
+                else:
+                    previous = None
+            self.page.wait_for_timeout(250)
+        raise AssertionError("Activity Logs table did not stabilize.")
+
+    def assert_client_id_and_date_results(self, client_id, start, end):
+
+        def matching_records():
+            records = self.records()
+            return bool(records) and all(
+                client_id.casefold() in record["client_id"].casefold()
+                and start <= self.parse_datetime(record["date_time"]).date() <= end
+                for record in records
+            )
+
+        self.wait_until(
+            matching_records,
+            f"Activity Logs did not match both Client ID {client_id} "
+            f"and date range {start} to {end}.",
+        )
 
     @staticmethod
     def normalize_text(value):

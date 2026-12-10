@@ -1,3 +1,4 @@
+from config.tenant_loader import tenant_text, tenant_data
 
 import base64
 import os
@@ -13,7 +14,7 @@ from playwright.sync_api import (
     TimeoutError as PlaywrightTimeoutError,
 )
 
-from pages.loginPage import LoginPage
+from pages.login.loginPage import LoginPage
 from pages.transactionPage import TransactionPage
 
 
@@ -38,7 +39,7 @@ class TestTransactionFunctions:
         try:
             login.open(base_url)
         except PlaywrightTimeoutError:
-            if "/nolimit/login" not in page.url:
+            if tenant_text("/nolimit/login") not in page.url:
                 raise
 
         login.enter_email(email)
@@ -46,7 +47,7 @@ class TestTransactionFunctions:
         login.click_login()
 
         expect(page).to_have_url(
-            re.compile(r".*/nolimit/app/home/?$"),
+            re.compile(tenant_text(r".*/nolimit/app/home/?$")),
             timeout=60000,
         )
 
@@ -55,11 +56,11 @@ class TestTransactionFunctions:
 
         self.seller = os.getenv(
             "TEST_TRANSACTION_SELLER",
-            "Senith Client",
+            tenant_data('TEST_TRANSACTION_SELLER', "Senith Client"),
         )
         self.buyer = os.getenv(
             "TEST_TRANSACTION_BUYER",
-            "Donald J Trump",
+            tenant_data('TEST_TRANSACTION_BUYER', "Donald J Trump"),
         )
 
     # ==========================================
@@ -328,6 +329,15 @@ class TestTransactionFunctions:
     def test_edit_property_address_is_saved(self):
         # Legacy test ID retained: existing addresses are selected, not renamed.
         transaction_id, original = self.create_transaction()
+        self.transaction.open_edit(transaction_id)
+        if self.transaction.direct_property_input().is_visible():
+            updated = self.unique_address()
+            self.transaction.fill_field("property", updated)
+            self.transaction.submit_modal()
+            assert self.saved_transaction_record(transaction_id)["property"] == updated
+            self.transaction.verify_saved_field(transaction_id, "property", updated)
+            return
+        self.transaction.cancel_modal()
         self.transaction.open_existing_property(original)
         expect(self.transaction.edit_modal.get_by_role(
             "button", name="Save Changes", exact=True

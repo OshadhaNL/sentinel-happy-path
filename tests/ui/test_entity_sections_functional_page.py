@@ -1,3 +1,4 @@
+from config.tenant_loader import tenant_text, tenant_data
 
 import os
 import re
@@ -6,7 +7,7 @@ from urllib.parse import quote, urlsplit
 import pytest
 from playwright.sync_api import Page, expect
 
-from pages.loginPage import LoginPage
+from pages.login.loginPage import LoginPage
 from pages.entitySectionsPage import EntitySectionsPage
 
 
@@ -23,7 +24,7 @@ def _open_entity(page: Page, base_url: str, client_id: str):
     login.click_login()
 
     expect(page).to_have_url(
-        re.compile(r".*/nolimit/app/home/?$"),
+        re.compile(tenant_text(r".*/nolimit/app/home/?$")),
         timeout=45000
     )
 
@@ -31,8 +32,8 @@ def _open_entity(page: Page, base_url: str, client_id: str):
     origin = f"{parsed.scheme}://{parsed.netloc}"
 
     page.goto(
-        f"{origin}/nolimit/app/onboarding/entity/process"
-        f"?step=documents&client={quote(client_id, safe='')}",
+        tenant_text(f"{origin}/nolimit/app/onboarding/entity/process"
+        f"?step=documents&client={quote(client_id, safe='')}"),
         wait_until="domcontentloaded"
     )
 

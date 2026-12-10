@@ -164,10 +164,55 @@ class TestIndividualVerificationReadOnly:
         assert live and front and live != front
 
     def test_verification_survives_reload(self):
-        before = {
-            label: self.profile.value(label)
-            for label in self.profile.LABELS
+        document_type = self.profile.value("Type of Document")
+
+        document_fields = {
+            "driver licence": [
+                "Driver Licence Number",
+                "Card Number",
+            ],
+            "driving licence": [
+                "Driver Licence Number",
+                "Card Number",
+            ],
+            "national identity card": [
+                "NATIONAL IDENTITY CARD Number",
+            ],
+            "national id card": [
+                "National ID Card Number",
+            ],
+            "passport": [
+                "Passport Number",
+            ],
         }
+
+        document_key = document_type.strip().casefold()
+
+        assert document_key in document_fields, (
+            f"Unsupported document type: {document_type}"
+        )
+
+        labels = [
+            label for label in self.profile.LABELS
+            if label not in (
+                "Driver Licence Number",
+                "Card Number",
+            )
+        ]
+
+        labels.extend(document_fields[document_key])
+
+        def capture_values():
+            values = {}
+
+            for label in labels:
+                expect(self.profile.item(label)).to_have_count(1)
+                expect(self.profile.badge(label)).to_have_count(1)
+                values[label] = self.profile.value(label)
+
+            return values
+
+        before = capture_values()
 
         self.page.reload(wait_until="domcontentloaded")
 
@@ -175,12 +220,11 @@ class TestIndividualVerificationReadOnly:
 
         self.profile.open()
 
-        after = {
-            label: self.profile.value(label)
-            for label in self.profile.LABELS
-        }
+        after = capture_values()
 
-        assert after == before
+        assert after == before, (
+            "Verification details changed after reload"
+        )
 
     def test_switch_away_and_back(self):
         self.profile.open_tab("Documents")

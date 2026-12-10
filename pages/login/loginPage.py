@@ -1,4 +1,4 @@
-
+from config.tenant_loader import tenant_text, tenant_data
 import re
 
 from playwright.sync_api import (
@@ -6,6 +6,8 @@ from playwright.sync_api import (
     expect,
     TimeoutError as PlaywrightTimeoutError,
 )
+
+from pages.homePage import HomePage
 
 
 class LoginPage:
@@ -54,7 +56,7 @@ class LoginPage:
         self.password_length_alert = self.error_notification.locator(
             ".ant-notification-notice-message"
         ).filter(
-            has_text='"password" length must be at least 6 characters long'
+            has_text=re.compile(r"password.*(?:length|characters).*", re.I)
         )
 
         # Logo and version
@@ -94,6 +96,9 @@ class LoginPage:
                 expect(self.login_heading).to_be_visible(
                     timeout=15000
                 )
+                expect(self.email_input).to_be_editable(timeout=15000)
+                expect(self.password_input).to_be_editable(timeout=15000)
+                expect(self.login_button).to_be_enabled(timeout=15000)
 
                 return
 
@@ -112,12 +117,18 @@ class LoginPage:
                 )
 
     def enter_email(self, email: str):
+        from config.tenant_loader import check_login_target
+        check_login_target(self.page.url)
         self.email_input.fill(email)
 
     def enter_password(self, password: str):
+        from config.tenant_loader import check_login_target
+        check_login_target(self.page.url)
         self.password_input.fill(password)
 
     def click_login(self):
+        from config.tenant_loader import check_login_target
+        check_login_target(self.page.url)
         self.login_button.click()
 
     def click_password_eye(self):
@@ -167,7 +178,7 @@ class LoginPage:
         expect(self.login_button).to_be_visible()
 
     def verify_login_button_clickable(self):
-        expect(self.login_button).to_be_enabled()
+        expect(self.login_button).to_be_enabled(timeout=15000)
 
     def verify_login_button_pink(self):
         expect(self.login_button).to_have_css(
@@ -175,7 +186,7 @@ class LoginPage:
         )
 
     def verify_logo_visible(self):
-        expect(self.logo).to_be_visible()
+        expect(self.logo).to_be_visible(timeout=15000)
 
     def verify_software_version_visible(self):
         expect(self.software_version).to_be_visible()
@@ -265,7 +276,10 @@ class LoginPage:
         expect(self.invalid_email_alert).to_be_visible()
 
     def verify_password_length_alert(self):
-        expect(self.password_length_alert).to_be_visible()
+        expect(self.password_length_alert).to_have_text(
+            '"password" length must be at least 6 characters long',
+            timeout=15000
+        )
 
     def verify_no_password_length_alert(self):
         expect(self.password_length_alert).to_have_count(0)
@@ -276,13 +290,14 @@ class LoginPage:
 
     def verify_still_on_login_page(self):
         expect(self.page).to_have_url(
-            re.compile(r".*/nolimit/login/?$")
+            re.compile(tenant_text(r".*/nolimit/login/?$"))
         )
 
     def verify_login_successful(self):
         expect(self.page).to_have_url(
-            re.compile(r".*/nolimit/app/home/?$")
+            re.compile(tenant_text(r".*/nolimit/app/home/?$")), timeout=60000
         )
+        expect(HomePage(self.page).home_page).to_be_visible(timeout=30000)
 
     # ------------------------------
     # Additional negative-test helpers
@@ -314,7 +329,7 @@ class LoginPage:
 
     def verify_no_authenticated_home(self):
         expect(self.page).not_to_have_url(
-            re.compile(r".*/nolimit/app/home/?$")
+            re.compile(tenant_text(r".*/nolimit/app/home/?$"))
         )
 
     def verify_no_executable_markup(self, marker: str):
@@ -329,7 +344,8 @@ class LoginPage:
         )
 
     def verify_password_not_in_url(self, password: str):
-        assert password not in self.page.url, (
+        from urllib.parse import unquote_plus
+        assert password not in unquote_plus(self.page.url), (
             "Password leaked into URL"
         )
 
@@ -341,6 +357,32 @@ class LoginPage:
         self.password_input.fill("")
 
     def verify_login_fields_usable(self):
-        expect(self.email_input).to_be_enabled()
-        expect(self.password_input).to_be_enabled()
-        expect(self.login_button).to_be_enabled()
+        expect(self.email_input).to_be_editable(timeout=15000)
+        expect(self.password_input).to_be_editable(timeout=15000)
+        expect(self.login_button).to_be_enabled(timeout=15000)
+
+    def verify_rejected_and_ready(self):
+        self.verify_still_on_login_page()
+
+        validation_error = self.page.locator(
+            'label[for="email"] .err-meg:visible, '
+            'label[for="password"] .err-meg:visible, '
+            '.ant-notification-notice-error:visible'
+        ).first
+
+        expect(validation_error).to_be_visible(timeout=15000)
+
+        self.verify_login_fields_usable()
+        self.verify_still_on_login_page()
+
+    def verify_password_length_accepted(self):
+        self.verify_authentication_rejected()
+        self.verify_no_password_length_alert()
+        self.verify_login_fields_usable()
+
+    def verify_values(self, email, password):
+        expect(self.email_input).to_have_value(email)
+        expect(self.password_input).to_have_value(password)
+
+    def verify_no_inline_errors(self):
+        expect(self.page.locator('.err-meg:visible')).to_have_count(0)

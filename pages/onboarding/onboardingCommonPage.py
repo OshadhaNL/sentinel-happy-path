@@ -1,3 +1,4 @@
+from config.tenant_loader import tenant_text, tenant_data
 import re
 import uuid
 
@@ -10,7 +11,7 @@ from pages.mainOnboardingPage import MainOnboardingPage
 
 class OnboardingCommonPage(MainOnboardingPage):
 
-    PATH = "/nolimit/app/onboarding"
+    PATH = tenant_text("/nolimit/app/onboarding")
 
     ACTIVE_CLASS = re.compile(r"\bactive\b")
 
@@ -32,7 +33,7 @@ class OnboardingCommonPage(MainOnboardingPage):
     @property
     def navigation_link(self):
         return self.page.locator(
-            'aside.sidebar a[href="/nolimit/app/onboarding"]'
+            tenant_text('aside.sidebar a[href="/nolimit/app/onboarding"]')
         )
 
     @staticmethod
@@ -268,7 +269,7 @@ class OnboardingCommonPage(MainOnboardingPage):
 
         expect(self.page).to_have_url(
             re.compile(
-                r".*/nolimit/login/?(?:\?.*)?$"
+                tenant_text(r".*/nolimit/login/?(?:\?.*)?$")
             ),
             timeout=30000,
         )

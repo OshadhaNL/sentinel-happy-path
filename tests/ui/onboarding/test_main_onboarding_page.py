@@ -1,3 +1,4 @@
+from config.tenant_loader import tenant_text, tenant_data
 
 import os
 import re
@@ -503,6 +504,8 @@ class TestMainOnboarding:
         assert record["id"] == reference_id
         assert record["cells"][1] == name
         assert record["cells"][2].casefold() == "entity"
+        from config.runtime_registry import remember
+        remember("pending_entity", reference_id, created=True)
 
     def test_positive_other_role_requires_no_extra_input(self, main_onboarding, client_type):
         onboarding = main_onboarding
@@ -625,7 +628,7 @@ class TestMainOnboarding:
 
         expect(page).to_have_url(
             re.compile(
-                r".*/nolimit/login/?(?:\?.*)?$"
+                tenant_text(r".*/nolimit/login/?(?:\?.*)?$")
             ),
             timeout=30000,
         )
@@ -659,7 +662,7 @@ class TestMainOnboarding:
             onboarding.page
         ).to_have_url(
             re.compile(
-                r".*/nolimit/login/?(?:\?.*)?$"
+                tenant_text(r".*/nolimit/login/?(?:\?.*)?$")
             ),
             timeout=30000,
         )

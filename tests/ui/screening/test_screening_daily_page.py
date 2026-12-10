@@ -1,3 +1,4 @@
+from config.tenant_loader import tenant_text, tenant_data
 import os
 import re
 
@@ -5,7 +6,7 @@ import pytest
 
 from playwright.sync_api import Page, expect
 
-from pages.loginPage import LoginPage
+from pages.login.loginPage import LoginPage
 from pages.screening.screeningDailyPage import ScreeningDailyPage, DailySearchNotFiltered
 
 
@@ -34,7 +35,7 @@ def screening(page: Page, base_url: str):
     login.click_login()
 
     expect(page).to_have_url(
-        re.compile(r".*/nolimit/app/home/?$"),
+        re.compile(tenant_text(r".*/nolimit/app/home/?$")),
         timeout=60000,
     )
 
@@ -54,30 +55,34 @@ def daily(screening):
 
 
 @pytest.fixture
-def ongoing_record(screening):
-
-    name = screening.unique_name()
-    record = None
-
+def ongoing_record(screening, request):
+    names = []
+    records = []
+    needs_pair = request.node.originalname in {
+        "test_positive_daily_search_by_name",
+        "test_positive_daily_search_by_profile_id",
+        "test_positive_daily_clear_search",
+    }
     try:
-
-        record = screening.create_ongoing_record(
-            name=name
-        )
-
-        yield record
-
+        for _ in range(2 if needs_pair else 1):
+            name = screening.unique_name()
+            names.append(name)
+            records.append(screening.create_ongoing_record(name=name))
+        assert len({r["profile_id"] for r in records}) == len(records)
+        yield records[0]
     finally:
-
-        # Cleanup is executed even if the test fails.
-
-        if record is not None:
-
-            screening.cleanup_ongoing_record(record)
-
-        else:
-
-            screening.cleanup_ongoing_name(name)
+        errors = []
+        for name in reversed(names):
+            try:
+                record = next((r for r in records if r["name"] == name), None)
+                if record is None:
+                    screening.cleanup_ongoing_name(name)
+                else:
+                    screening.cleanup_ongoing_record(record)
+            except Exception as exc:
+                errors.append(exc)
+        if errors:
+            raise ExceptionGroup("Synthetic screening cleanup failed", errors)
 
 
 # ======================================================
@@ -203,7 +208,7 @@ class TestDailyScreeningFunctional:
 
         print("Daily record values:", values)
 
-    @pytest.mark.xfail(reason="Known Daily Screening search defect after ongoing enrollment", strict=True, raises=DailySearchNotFiltered)
+    @pytest.mark.xfail(os.getenv("SENTINEL_ACTIVE_CRITICAL_TENANT") != "ann-reardon-real-estate", reason="Known Daily Screening search defect after ongoing enrollment", strict=True, raises=DailySearchNotFiltered)
     def test_positive_daily_search_by_name(
         self,
         screening,
@@ -230,7 +235,7 @@ class TestDailyScreeningFunctional:
             ongoing_record
         )
 
-    @pytest.mark.xfail(reason="Known Daily Screening search defect after ongoing enrollment", strict=True, raises=DailySearchNotFiltered)
+    @pytest.mark.xfail(os.getenv("SENTINEL_ACTIVE_CRITICAL_TENANT") != "ann-reardon-real-estate", reason="Known Daily Screening search defect after ongoing enrollment", strict=True, raises=DailySearchNotFiltered)
     def test_positive_daily_search_by_profile_id(
         self,
         screening,
@@ -257,7 +262,7 @@ class TestDailyScreeningFunctional:
             ongoing_record
         )
 
-    @pytest.mark.xfail(reason="Known Daily Screening search defect after ongoing enrollment", strict=True, raises=DailySearchNotFiltered)
+    @pytest.mark.xfail(os.getenv("SENTINEL_ACTIVE_CRITICAL_TENANT") != "ann-reardon-real-estate", reason="Known Daily Screening search defect after ongoing enrollment", strict=True, raises=DailySearchNotFiltered)
     def test_positive_daily_clear_search(
         self,
         screening,

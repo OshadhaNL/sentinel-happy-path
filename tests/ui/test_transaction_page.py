@@ -1,3 +1,4 @@
+from config.tenant_loader import tenant_text, tenant_data
 
 import os
 import re
@@ -13,7 +14,7 @@ from playwright.sync_api import (
     TimeoutError as PlaywrightTimeoutError,
 )
 
-from pages.loginPage import LoginPage
+from pages.login.loginPage import LoginPage
 from pages.transactionPage import TransactionPage
 
 
@@ -37,7 +38,7 @@ class TestTransactionPage:
         try:
             login.open(base_url)
         except PlaywrightTimeoutError:
-            if "/nolimit/login" not in page.url:
+            if tenant_text("/nolimit/login") not in page.url:
                 raise
 
         login.enter_email(email)
@@ -45,7 +46,7 @@ class TestTransactionPage:
         login.click_login()
 
         expect(page).to_have_url(
-            re.compile(r".*/nolimit/app/home/?$"),
+            re.compile(tenant_text(r".*/nolimit/app/home/?$")),
             timeout=60000,
         )
 
@@ -1292,7 +1293,7 @@ class TestTransactionPage:
 
         seller = os.getenv(
             "TEST_TRANSACTION_SELLER",
-            "Mia Perera",
+            tenant_data('TEST_TRANSACTION_SELLER', "Mia Perera"),
         )
 
         self.transaction.select_party(
@@ -1309,7 +1310,7 @@ class TestTransactionPage:
 
         buyer = os.getenv(
             "TEST_TRANSACTION_BUYER",
-            "Donald J Trump",
+            tenant_data('TEST_TRANSACTION_BUYER', "Donald J Trump"),
         )
 
         self.transaction.select_party(
@@ -1326,7 +1327,7 @@ class TestTransactionPage:
 
         seller = os.getenv(
             "TEST_TRANSACTION_SELLER",
-            "Mia Perera",
+            tenant_data('TEST_TRANSACTION_SELLER', "Mia Perera"),
         )
 
         self.transaction.select_party(
@@ -1351,7 +1352,7 @@ class TestTransactionPage:
 
         buyer = os.getenv(
             "TEST_TRANSACTION_BUYER",
-            "Donald J Trump",
+            tenant_data('TEST_TRANSACTION_BUYER', "Donald J Trump"),
         )
 
         self.transaction.select_party(
@@ -1380,7 +1381,7 @@ class TestTransactionPage:
 
         seller = os.getenv(
             "TEST_TRANSACTION_SELLER",
-            "Mia Perera",
+            tenant_data('TEST_TRANSACTION_SELLER', "Mia Perera"),
         )
 
         self.transaction.select_party(
@@ -1395,7 +1396,7 @@ class TestTransactionPage:
 
         buyer = os.getenv(
             "TEST_TRANSACTION_BUYER",
-            "Donald J Trump",
+            tenant_data('TEST_TRANSACTION_BUYER', "Donald J Trump"),
         )
 
         self.transaction.select_party(
@@ -1410,7 +1411,7 @@ class TestTransactionPage:
 
         buyer = os.getenv(
             "TEST_TRANSACTION_BUYER",
-            "Donald J Trump",
+            tenant_data('TEST_TRANSACTION_BUYER', "Donald J Trump"),
         )
 
         self.transaction.select_party(
@@ -1670,7 +1671,7 @@ def transaction_functional(page: Page, base_url: str):
     login.enter_password(password)
     login.click_login()
     expect(page).to_have_url(
-        re.compile(r".*/nolimit/app/home/?$"), timeout=60000
+        re.compile(tenant_text(r".*/nolimit/app/home/?$")), timeout=60000
     )
     view = TransactionPage(page)
     view.open()
@@ -1790,8 +1791,9 @@ class TestTransactionConfirmedRules:
             expect(v.active_modal).to_be_visible()
         v.cancel_modal()
         if mode == "edit":
+            v.page.reload(wait_until="domcontentloaded")
             v.open_edit(created["id"])
-            assert v.field_value(field) == original
+            expect(v.input_for(field)).to_have_value(original, timeout=20000)
         else:
             v.search(address)
             expect(v.table.locator(".ant-empty")).to_be_visible(timeout=20000)
@@ -1998,8 +2000,8 @@ class TestTransactionConfirmedRules:
 
     def test_negative_direct_access_without_login(self, page, base_url):
         url = urlsplit(base_url)
-        page.goto(f"{url.scheme}://{url.netloc}/nolimit/app/transaction-activities", wait_until="domcontentloaded", timeout=60000)
-        expect(page).to_have_url(re.compile(r"/nolimit/login/?(?:\?.*)?$"), timeout=30000)
+        page.goto(tenant_text(f"{url.scheme}://{url.netloc}/nolimit/app/transaction-activities"), wait_until="domcontentloaded", timeout=60000)
+        expect(page).to_have_url(re.compile(tenant_text(r"/nolimit/login/?(?:\?.*)?$")), timeout=30000)
         expect(page.get_by_role("heading", name="Log in", exact=True)).to_be_visible()
 
     def test_negative_access_after_logout(self, transaction_functional):
@@ -2010,6 +2012,6 @@ class TestTransactionConfirmedRules:
             v.page.get_by_role("button", name="Yes, Logout", exact=True).click()
         assert response.value.ok
         response.value.finished()
-        expect(v.page).to_have_url(re.compile(r"/nolimit/login/?(?:\?.*)?$"), timeout=30000)
+        expect(v.page).to_have_url(re.compile(tenant_text(r"/nolimit/login/?(?:\?.*)?$")), timeout=30000)
         v.page.goto(protected, wait_until="domcontentloaded", timeout=60000)
-        expect(v.page).to_have_url(re.compile(r"/nolimit/login/?(?:\?.*)?$"), timeout=30000)
+        expect(v.page).to_have_url(re.compile(tenant_text(r"/nolimit/login/?(?:\?.*)?$")), timeout=30000)

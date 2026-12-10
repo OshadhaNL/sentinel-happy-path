@@ -1,0 +1,1 @@
+Extract into project root. Retry failed report 20261208_003148_634659. Keep payment and camera gates. Three search tests use two owned synthetic records and preserve filtering assertions. Ann search failures are reported as failures rather than inherited xfail. Live behavior not verified. Access click stabilization is provisional. No document changes.

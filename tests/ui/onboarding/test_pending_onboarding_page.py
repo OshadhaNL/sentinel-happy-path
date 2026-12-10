@@ -456,6 +456,10 @@ class TestPendingOnboarding:
         onboarding = analyst_pending
 
         analysts = onboarding.available_analysts()
+        options = onboarding.open_analyst_options()
+        names = options.locator(".ant-select-item-option-content").all_inner_texts()
+        analysts = [name for name in analysts if names.count(name) == 1]
+        onboarding.page.keyboard.press("Escape")
 
         if len(analysts) < 2:
             pytest.skip(
@@ -712,9 +716,9 @@ class TestPendingOnboarding:
                 "Multiple pages are required"
             )
 
-        onboarding.go_next()
-
         record = onboarding.first_record()
+        onboarding.go_next()
+        assert onboarding.current_page_number() > 1
 
         onboarding.submit_search(record["id"])
         # Check pagination reset independently of row matching.
@@ -734,6 +738,8 @@ class TestPendingOnboarding:
     ):
         onboarding = pending_onboarding
 
+        if not onboarding.record_snapshots():
+            pytest.skip("BLOCKED: pending table has no records")
         onboarding.change_page_size(100)
 
         visited_pages = set()
@@ -757,7 +763,10 @@ class TestPendingOnboarding:
     ):
         onboarding = pending_onboarding
 
-        onboarding.change_page_size(100)
+        if not onboarding.record_snapshots():
+            pytest.skip("BLOCKED: pending table has no records")
+        if not onboarding.has_next_page():
+            pytest.skip("BLOCKED: multiple pending pages required for cross-page duplicate check")
 
         collected = set()
         visited_pages = set()
@@ -813,8 +822,8 @@ class TestPendingOnboarding:
     ):
         onboarding = pending_onboarding
 
-        onboarding.change_page_size(100)
-
+        if not onboarding.record_snapshots():
+            pytest.skip("BLOCKED: pending table has no records")
         matching_record = None
         visited_pages = set()
 

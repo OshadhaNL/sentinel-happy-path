@@ -1,3 +1,4 @@
+from config.tenant_loader import tenant_text, tenant_data
 import re
 import uuid
 
@@ -143,8 +144,8 @@ class TestActivityLogsNavigation:
 
         expect(activity.page).to_have_url(
             re.compile(
-                r".*/nolimit/app/activity-logs/?"
-                r"(?:[?#].*)?$"
+                tenant_text(r".*/nolimit/app/activity-logs/?"
+                r"(?:[?#].*)?$")
             )
         )
 
@@ -889,11 +890,8 @@ class TestActivityLogsCombinedFilters:
             log_date,
         )
 
-        activity.assert_client_id_results(
-            existing_client_id
-        )
-
-        activity.assert_date_results(
+        activity.assert_client_id_and_date_results(
+            existing_client_id,
             log_date,
             log_date,
         )
@@ -1822,7 +1820,7 @@ def assert_login_required(page):
 
     expect(page).to_have_url(
         re.compile(
-            r".*/nolimit/login(?:[/?#].*)?$"
+            tenant_text(r".*/nolimit/login(?:[/?#].*)?$")
         ),
         timeout=30000,
     )

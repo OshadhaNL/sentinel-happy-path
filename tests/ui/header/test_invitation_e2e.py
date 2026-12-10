@@ -1,9 +1,10 @@
+from config.tenant_loader import tenant_text, tenant_data
 import pytest
 import os
 import re
 
 from urllib.parse import urlsplit, parse_qs
-from pages.loginPage import LoginPage
+from pages.login.loginPage import LoginPage
 from playwright.sync_api import expect
 
 from pages.header.mailinatorPage import MailinatorPage
@@ -24,7 +25,14 @@ from tests.ui.header.invitation_test_data import (
 )
 
 
-pytestmark = pytest.mark.ui
+pytestmark = [
+    pytest.mark.ui,
+    pytest.mark.skipif(
+        os.getenv("HEADER_ALLOW_INVITATION_WRITES") != "1"
+        or os.getenv("HEADER_ALLOW_MAILINATOR_E2E") != "1",
+        reason="Invitation E2E requires explicit write and Mailinator opt-in.",
+    ),
+]
 
 
 def create_and_open_client(
@@ -202,7 +210,7 @@ def verify_successful_submission(
     admin_page.context.clear_cookies()
 
     admin_page.goto(
-        f"{invitation_write.origin}/nolimit/login",
+        tenant_text(f"{invitation_write.origin}/nolimit/login"),
         wait_until="domcontentloaded"
     )
 
@@ -216,7 +224,7 @@ def verify_successful_submission(
     login = LoginPage(admin_page)
 
     login.open(
-        f"{invitation_write.origin}/nolimit/login"
+        tenant_text(f"{invitation_write.origin}/nolimit/login")
     )
 
     login.enter_email(email)
@@ -224,7 +232,7 @@ def verify_successful_submission(
     login.click_login()
 
     expect(admin_page).to_have_url(
-        re.compile(r".*/nolimit/app/home/?$"),
+        re.compile(tenant_text(r".*/nolimit/app/home/?$")),
         timeout=60000
     )
 
@@ -249,7 +257,7 @@ def verify_successful_submission(
     ).click()
 
     expect(admin_page).to_have_url(
-        re.compile(r".*/nolimit/app/onboarding/?$"),
+        re.compile(tenant_text(r".*/nolimit/app/onboarding/?$")),
         timeout=60000
     )
 
@@ -352,6 +360,7 @@ class TestInvitationEmail:
         onboarding.assert_consent_cabinet()
 
 
+@pytest.mark.skipif(os.getenv("HEADER_ALLOW_TEST_PAYMENT") != "1", reason="Test payment opt-in required.")
 class TestEntityInvitationPayment:
 
     def test_positive_entity_complete_invitation_e2e(
@@ -445,6 +454,8 @@ class TestEntityInvitationPayment:
         )
 
 
+@pytest.mark.camera
+@pytest.mark.skipif(os.getenv("HEADER_ALLOW_CAMERA") != "1" or os.getenv("HEADER_ALLOW_TEST_PAYMENT") != "1" or not ALLOW_CAMERA_TESTS, reason="Camera and test payment opt-in required.")
 class TestIndividualInvitationCameraPayment:
 
     def test_positive_individual_camera_complete_invitation_e2e(

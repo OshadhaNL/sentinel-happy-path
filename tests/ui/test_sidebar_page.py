@@ -5,7 +5,7 @@ import pytest
 
 from playwright.sync_api import Page, expect
 
-from pages.loginPage import LoginPage
+from pages.login.loginPage import LoginPage
 from pages.sidebarPage import SidebarPage
 
 
@@ -113,11 +113,20 @@ class TestSidebar:
         self.sidebar.assert_correct_active_state("Home")
 
     def test_positive_expand_sidebar(self):
-        self.sidebar.collapse_sidebar()
-        width = self.sidebar.sidebar_width()
         original_url = self.page.url
+        expanded_width = self.sidebar.sidebar_width()
+        self.sidebar.collapse_sidebar()
+        # The class changes before the sidebar's width transition starts.
+        self.page.wait_for_function(
+            "w => document.querySelector('aside.sidebar').getBoundingClientRect().width < w",
+            arg=expanded_width,
+        )
+        collapsed_width = self.sidebar.sidebar_width()
         self.sidebar.expand_sidebar()
-        self.page.wait_for_function("w => document.querySelector('aside.sidebar').getBoundingClientRect().width > w", arg=width)
+        self.page.wait_for_function(
+            "w => document.querySelector('aside.sidebar').getBoundingClientRect().width > w",
+            arg=collapsed_width,
+        )
         self.sidebar.assert_sidebar_expanded()
         expect(self.page).to_have_url(original_url)
         for module in MAIN_MODULES:

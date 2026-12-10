@@ -154,160 +154,63 @@ CALCULATION_CASES = [
 @pytest.mark.ui
 class TestIndividualRiskCalculations:
 
-    def test_debug_risk_reset_with_network(self, risk):
-        page = risk.page
+    BASELINE = dict(country="low", pep="nonPep", residence="nonResidence",
+                    funds="bankTransfer", media="noHits")
+    TARGET = dict(BASELINE, country="high", pep="pep")
 
-        def log_response(response):
-            url = response.url.lower()
+    def _exercise_transition(self, risk):
+        risk.select_choices(self.BASELINE)
+        risk.assert_calculation(self.BASELINE)
+        assert risk.total_score() == 7
+        risk.select("country", "high")
+        risk.assert_calculation(dict(self.BASELINE, country="high"))
+        risk.select("pep", "pep")
+        risk.assert_calculation(self.TARGET)
+        assert risk.total_score() == 15
+        assert risk.classification() == "Medium"
 
-            if any(term in url for term in (
-                    "profile", "risk", "client", "assessment"
-            )):
-                print(
-                    f"API RESPONSE: {response.status} "
-                    f"{response.request.method} {response.url}"
-                )
-
-        page.on("response", log_response)
-
-        try:
-            print("\nINITIAL")
-            risk.debug_atomic_risk_snapshot()
-
-            risk.select("country", "high")
-            print("\nAFTER COUNTRY")
-            risk.debug_atomic_risk_snapshot()
-
-            risk.select("pep", "pep")
-            print("\nAFTER PEP")
-            risk.debug_atomic_risk_snapshot()
-
-            page.wait_for_timeout(2000)
-
-            print("\nAFTER 2 SECONDS")
-            risk.debug_atomic_risk_snapshot()
-
-            assert risk.selected("country") == "high"
-            assert risk.selected("pep") == "pep"
+    def _observe_stability(self, risk):
+        # Deliberate observation window for delayed state resets, not readiness.
+        for _ in range(20):
+            assert risk.current_choices() == self.TARGET
             assert risk.total_score() == 15
+            assert risk.classification() == "Medium"
+            risk.page.wait_for_timeout(100)
+        risk.assert_calculation(self.TARGET)
+
+    def test_debug_risk_reset_with_network(self, risk):
+        def log_response(response):
+            if "/risk-assessment" in response.url.lower():
+                print(f"Risk API: {response.request.method} {response.status}")
+        risk.page.on("response", log_response)
+        try:
+            self._exercise_transition(risk)
+            self._observe_stability(risk)
         finally:
-            page.remove_listener("response", log_response)
+            risk.page.remove_listener("response", log_response)
 
     def test_debug_risk_initialization_network(self, page, base_url):
-        from pages.profiles.profileNavigation import open_client_profile
-        from config.screening_test_data import READ_ONLY_CLIENT_ID
-
-        client_id = os.getenv(
-            "RISK_TEST_READ_CLIENT_ID",
-            READ_ONLY_CLIENT_ID
-        ).strip()
-
+        responses = []
         def log_response(response):
-            request = response.request
-
-            if request.resource_type in ("fetch", "xhr"):
-                print(
-                    f"API RESPONSE: {response.status} "
-                    f"{request.method} {response.url}"
-                )
-
+            if "/risk-assessment" in response.url.lower():
+                responses.append((response.request.method, response.status))
         page.on("response", log_response)
-
         try:
-            open_client_profile(
-                page,
-                base_url,
-                "individual",
-                client_id
-            )
-
+            client_id = os.getenv("RISK_TEST_READ_CLIENT_ID", READ_ONLY_CLIENT_ID).strip()
+            assert client_id
+            open_client_profile(page, base_url, "individual", client_id)
             risk = RiskPage(page)
             risk.open()
-
-            print("\nINITIAL STATE")
-            risk.debug_atomic_risk_snapshot()
-
-            risk.select("country", "high")
-            risk.select("pep", "pep")
-
-            print("\nAFTER SELECTIONS")
-            risk.debug_atomic_risk_snapshot()
-
-            page.wait_for_timeout(2000)
-
-            print("\nAFTER 2 SECONDS")
-            risk.debug_atomic_risk_snapshot()
-
-            assert risk.selected("country") == "high"
-            assert risk.selected("pep") == "pep"
-            assert risk.total_score() == 15
-
+            risk.assert_calculation(risk.current_choices())
+            self._exercise_transition(risk)
+            self._observe_stability(risk)
+            print("Risk API responses:", responses)
         finally:
             page.remove_listener("response", log_response)
 
-    def test_debug_risk_state_reset(self, page, base_url):
-        import time
-
-        client_id = os.getenv(
-            "RISK_TEST_READ_CLIENT_ID",
-            READ_ONLY_CLIENT_ID
-        ).strip()
-
-        responses = []
-
-        def on_response(response):
-            if "/risk-assessment" in response.url:
-                event = (
-                    time.monotonic(),
-                    response.status,
-                    response.request.method
-                )
-                responses.append(event)
-                print("RISK API RESPONSE:", event)
-
-        page.on("response", on_response)
-
-        try:
-            open_client_profile(
-                page, base_url, "individual", client_id
-            )
-
-            risk = RiskPage(page)
-            risk.open()
-
-            risk.select("country", "high")
-            risk.select("pep", "pep")
-
-            print("START:", risk.current_choices())
-
-            # Diagnostic observation only, not a permanent wait.
-            for i in range(20):
-                state = risk.current_choices()
-                score = risk.total_score()
-
-                print(
-                    f"CHECK {i}: "
-                    f"country={state['country']}, "
-                    f"pep={state['pep']}, "
-                    f"score={score}, "
-                    f"risk_responses={len(responses)}"
-                )
-
-                if (
-                        state["country"] != "high"
-                        or state["pep"] != "pep"
-                        or score != 15
-                ):
-                    pytest.fail(
-                        "Risk state changed unexpectedly: "
-                        f"{state}, score={score}, "
-                        f"responses={responses}"
-                    )
-
-                page.wait_for_timeout(100)
-
-        finally:
-            page.remove_listener("response", on_response)
+    def test_debug_risk_state_reset(self, risk):
+        self._exercise_transition(risk)
+        self._observe_stability(risk)
 
     @pytest.mark.parametrize('case,choices,score,rating', CALCULATION_CASES, ids=[x[0] for x in CALCULATION_CASES])
     def test_risk_score_and_classification(self, risk, case, choices, score, rating):
@@ -401,35 +304,12 @@ class TestIndividualRiskPersistence:
         assert risk_write.current_choices() == before
         risk_write.assert_calculation(before)
 
-    def test_debug_risk_initialization(self, page, base_url):
-        from pages.profiles.profileNavigation import open_client_profile
-        from pages.profiles.individual.individualRiskAssessmentPage import (
-            IndividualRiskAssessmentPage,
-        )
-
-        open_client_profile(
-            page,
-            base_url,
-            "individual",
-            "SENTINELE7CE963CAACEA23",
-        )
-
-        risk = IndividualRiskAssessmentPage(page)
-        risk.open()
-
-        print("\nINITIAL STATE")
-        risk.debug_selected_values()
-
-        page.wait_for_timeout(2000)
-        print("\nAFTER 2 SECONDS")
-        risk.debug_selected_values()
-
-        page.wait_for_timeout(3000)
-        print("\nAFTER 5 SECONDS")
-        risk.debug_selected_values()
-
-        risk.select("country", "high")
-        risk.select("pep", "pep")
-
-        print("\nAFTER INTERACTIONS")
-        risk.debug_selected_values()
+    def test_debug_risk_initialization(self, risk):
+        # Read-only initialization diagnostic; no save operation.
+        before = risk.current_choices()
+        risk.assert_calculation(before)
+        for _ in range(20):
+            assert risk.current_choices() == before
+            assert risk.total_score() == RiskPage.expected_score(before)
+            risk.page.wait_for_timeout(100)
+        risk.assert_calculation(before)

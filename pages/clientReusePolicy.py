@@ -6,6 +6,52 @@ Tests that persist/change documents, save KYC, complete onboarding or require
 initial Verification/review states are deliberately excluded.
 """
 
+# These workflows start the camera or reach real verification via helper methods.
+# Other camera dependencies come from the verified-reuse policy below and from
+# the camera-backed fixture closure checked during pytest collection.
+VERIFIED_WORKFLOW_CAMERA_TESTS = frozenset({
+    "test_camera_warning_understand_button",
+    "test_capture_live_photo",
+    "test_captured_photo_loaded",
+    "test_captured_photo_preview_attribute",
+    "test_click_captured_photo",
+    "test_click_recapture_button",
+    "test_close_live_camera",
+    "test_disable_separate_residential_address",
+    "test_edit_extracted_first_name",
+    "test_edit_extracted_last_name",
+    "test_enable_separate_residential_address",
+    "test_finish_and_view_submitted_documents",
+    "test_inspect_passport_upload_result",
+    "test_invalid_camera_photo_rejected",
+    "test_kyc_43_extracted_name_prefilled",
+    "test_live_camera_instruction",
+    "test_live_camera_interface_visible",
+    "test_live_camera_positioning_guides",
+    "test_live_camera_video_playing",
+    "test_negative_review_save_without_occupation",
+    "test_positive_review_occupation_selection",
+    "test_recapture_button_visible",
+    "test_residential_address_initially_disabled",
+    "test_review_document_type_dropdown",
+    "test_review_extracted_information_fields",
+    "test_review_first_last_name_fields",
+    "test_review_gender_dropdown_options",
+    "test_review_gender_dropdown_visible",
+    "test_review_issuing_country_dropdown",
+    "test_review_nationality_dropdown",
+    "test_review_residential_address_checkbox_visible",
+    "test_review_save_confirm_action",
+    "test_review_save_confirm_button_visible",
+    "test_review_select_gender",
+    "test_successful_verification_submission",
+    "test_take_photo_button_visible",
+    "test_upload_driver_licence",
+    "test_upload_others",
+    "test_upload_passport_copy",
+    "test_upload_proof_of_age_card",
+})
+
 REUSE_VERIFIED_TESTS = frozenset({
     'test_document_cabinets_data_state',
     'test_document_cabinets_heading_visible',

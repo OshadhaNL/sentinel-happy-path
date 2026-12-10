@@ -18,6 +18,7 @@ class EntityDocumentsPage(EntityOnboardingPage):
     }
     DOCUMENT_CATEGORIES = (
         "Commercial Registration (ASIC Extract)",
+        "Trust Deed",
         "National ID / Driving Licence",
         "Passport",
         "Financial Statements (6 Months)",
@@ -81,7 +82,19 @@ class EntityDocumentsPage(EntityOnboardingPage):
             "accept", self.ACCEPTED_FILE_TYPES
         )
         expect(self.bulk_upload_input).to_have_attribute("multiple", "")
-        expect(self.category_cards).to_have_count(len(self.DOCUMENT_CATEGORIES))
+        try:
+            expect(self.category_cards).to_have_count(len(self.DOCUMENT_CATEGORIES))
+        except AssertionError:
+            print("Document grid diagnostic:", self.category_cards.evaluate_all(
+                """cards => cards.map(card => ({
+                    visible: !!card.getClientRects().length,
+                    buttons: Array.from(card.querySelectorAll('button'), b => ({
+                        label: b.getAttribute('aria-label'), text: b.innerText
+                    })),
+                    fileInputs: card.querySelectorAll('input[type=file]').length
+                }))"""
+            ))
+            raise
         expect(self.validated_counter).to_have_text(
             re.compile(r"^\s*\d+\s*/\s*\d+\s+Documents Validated\s*$")
         )

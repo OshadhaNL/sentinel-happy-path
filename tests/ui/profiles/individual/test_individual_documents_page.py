@@ -1,3 +1,4 @@
+from config.tenant_loader import tenant_text, tenant_data
 
 import os
 import re
@@ -11,7 +12,7 @@ from pages.profiles.individual.individualDocumentsPage import IndividualDocument
 from pages.profiles.profileNavigation import open_client_profile
 
 
-READONLY_DOCUMENT_CLIENT_ID = "SENTINEL7DE75E4CDAB30D7"
+READONLY_DOCUMENT_CLIENT_ID = tenant_data('TEST_INDIVIDUAL_DOCUMENT_CLIENT_ID', "SENTINEL7DE75E4CDAB30D7")
 
 DOCUMENT_CATEGORIES = {
     "Driver Licence": 2,
@@ -117,6 +118,31 @@ def document_input(profile, document_type):
     ).locator('input[type="file"]')
 
 
+def choose_document(profile, document_type, path, *, valid):
+    page = profile.page
+    responses = []
+    def capture(response):
+        if response.request.method in ("POST", "PUT", "PATCH"):
+            responses.append(response.status)
+    page.on("response", capture)
+    try:
+        control = document_input(profile, document_type)
+        expect(control).to_have_count(1)
+        # Recheck after reload/hydration, before any file mutation.
+        expect(document_uploader(profile, document_type).locator(".upload-wrapper:visible")).to_be_visible(timeout=20000)
+        expect(uploaded_document(profile, document_type)).to_have_count(0)
+        control.set_input_files(str(path))
+        if valid:
+            expect(document_filename(profile, document_type)).to_have_text(path.name, timeout=45000)
+        else:
+            # Allow asynchronous validation/upload to settle before checking persistence.
+            page.wait_for_timeout(3000)
+            expect(uploaded_document(profile, document_type)).to_have_count(0)
+    finally:
+        page.remove_listener("response", capture)
+        print("Document mutation HTTP statuses:", responses)
+
+
 def uploaded_document(profile, document_type):
     return document_uploader(
         profile, document_type
@@ -149,8 +175,11 @@ def create_test_file(
     from io import BytesIO
     buffer = BytesIO()
     if extension == "pdf":
-        fixture = Path(__file__).resolve().parents[4] / "test_data" / "transactions" / "transaction_upload_sample.pdf"
-        payload = fixture.read_bytes()
+        from reportlab.pdfgen import canvas
+        pdf = canvas.Canvas(buffer)
+        pdf.drawString(72, 720, "SYNTHETIC QA TEST DOCUMENT")
+        pdf.save()
+        payload = buffer.getvalue()
         assert payload.startswith(b"%PDF-") and b"%%EOF" in payload[-1024:]
     elif extension in ("png", "jpg", "jpeg"):
         from PIL import Image, ImageDraw
@@ -393,9 +422,7 @@ class TestIndividualDocumentWrites:
         )
 
         try:
-            document_input(
-                profile, document_type
-            ).set_input_files(str(path))
+            choose_document(profile, document_type, path, valid=True)
 
             expect(
                 uploaded_document(
@@ -441,9 +468,7 @@ class TestIndividualDocumentWrites:
         )
 
         try:
-            document_input(
-                profile, document_type
-            ).set_input_files(str(path))
+            choose_document(profile, document_type, path, valid=True)
 
             expect(
                 document_filename(
@@ -514,11 +539,8 @@ class TestIndividualDocumentWrites:
         )
 
         try:
-            document_input(
-                profile, document_type
-            ).set_input_files(str(path))
+            choose_document(profile, document_type, path, valid=False)
 
-            profile.page.wait_for_load_state("networkidle", timeout=20000)
             # Reload checks whether the invalid file
             # has persisted on the server.
             # A more detailed validation-message check
@@ -633,7 +655,7 @@ class TestIndividualDocumentsCabinets:
         label = documents_page.cabinet_row(category).locator("a.table-link").inner_text()
         actual = int(re.search(r"\((\d+)\)", label).group(1))
         documents_page.open_cabinet(category)
-        expect(documents_page.page).to_have_url(re.compile(r"/nolimit/app/documents/"))
+        expect(documents_page.page).to_have_url(re.compile(tenant_text(r"/nolimit/app/documents/")))
         expect(documents_page.listing_table()).to_be_visible()
         expect(documents_page.listing_rows()).to_have_count(min(actual, 10))
 

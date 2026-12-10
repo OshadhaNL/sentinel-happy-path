@@ -12,12 +12,13 @@ from pathlib import Path
 import pytest
 from playwright.sync_api import Page, expect
 
-from pages.loginPage import LoginPage
+from pages.login.loginPage import LoginPage
 from pages.clientReusePage import ClientReusePage
 from pages.individualOnboardingPage import IndividualOnboardingPage
 
 
 @pytest.mark.ui
+@pytest.mark.camera
 def test_poc_reopen_verified_individual_from_pending(page: Page, base_url: str):
     # Preflight: validate inputs BEFORE creating any new client.
     email = os.getenv("TEST_EMAIL")

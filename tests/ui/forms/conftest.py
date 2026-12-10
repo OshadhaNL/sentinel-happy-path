@@ -1,10 +1,11 @@
+from config.tenant_loader import tenant_text, tenant_data
 import os
 import re
 
 import pytest
 from playwright.sync_api import expect
 
-from pages.loginPage import LoginPage
+from pages.login.loginPage import LoginPage
 from pages.forms.formsPage import FormsPage
 from pages.forms.formsCommonPage import FormsCommonPage
 from pages.forms.formsFunctionalPage import FormsFunctionalPage
@@ -26,7 +27,7 @@ def forms_page(page, base_url):
     login.click_login()
 
     expect(page).to_have_url(
-        re.compile(r".*/nolimit/app/home/?$"),
+        re.compile(tenant_text(r".*/nolimit/app/home/?$")),
         timeout=30000,
     )
 

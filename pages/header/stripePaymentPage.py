@@ -1,3 +1,4 @@
+from config.tenant_loader import tenant_text, tenant_data
 import re
 import time
 
@@ -12,7 +13,7 @@ from playwright.sync_api import (
 
 class StripePaymentPage:
 
-    QA_ORIGIN = "https://sentinel-austrac-qa.northlark.com"
+    QA_ORIGIN = tenant_text("https://sentinel-austrac-qa.northlark.com")
 
     CARD_PRESETS = {
         "successful": ("Successful Visa", "4242"),
@@ -981,7 +982,7 @@ class StripePaymentPage:
         skip_exit.click(timeout=30000)
 
         expect(self.page).to_have_url(
-            re.compile(r".*/nolimit/login/?(?:\?.*)?$"),
+            re.compile(tenant_text(r".*/nolimit/login/?(?:\?.*)?$")),
             timeout=60000
         )
 

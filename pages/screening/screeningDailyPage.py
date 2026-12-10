@@ -295,15 +295,14 @@ class ScreeningDailyPage(ScreeningPage):
 
     def wait_for_daily_records(
         self,
-        minimum_count=1,
+        minimum_count=0,
         timeout=60000,
     ):
         """
         Wait until the displayed count and actual rows agree.
 
-        The current QA environment contains existing records.
-        Therefore an initial zero count is not accepted as
-        a completed unfiltered table load.
+        An empty table is valid only when its empty state is visible
+        and the count and row IDs remain stable.
         """
 
         deadline = time.monotonic() + timeout / 1000

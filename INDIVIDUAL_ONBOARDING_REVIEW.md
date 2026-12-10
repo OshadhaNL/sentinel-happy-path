@@ -1,0 +1,9 @@
+# Individual Onboarding — targeted gap coverage
+
+Source reviewed: sentinel-automation - Copy.zip and individual_kyc_review.zip. The archived individual onboarding test class contains 256 test methods plus one module-level test function; parametrization expands collection. Existing coverage includes verification, document upload/verify/cabinets, single screening, KYC, risk and happy path. No existing file is overwritten.
+
+New tests: 5 executions (one exact pending resumption, one two-client navigation identity isolation, three process-route logout checks). Creates six fresh QA pending records; does not delete or complete them. No camera capture. Uses existing login fixture and page objects. The navigation isolation check is not backend data isolation or authorization. The logout checks cover UI routing, not server token invalidation. Actual pending state, tab availability and route behavior require live execution.
+
+Audit findings: test_kyc_42_save_action_on_populated_form logs a save without asserting success; test_kyc_51_save_persists_values already asserts success and reload persistence, so no duplicate save test added. Legacy test_main_onboarding_page.py contains consent-based checks while tests/ui/onboarding/test_main_onboarding_page.py uses the newer consent-free flow; do not remove old tests until current local collection and requirements are confirmed. Existing scripts are unchanged, including diagnostic tests. Remaining review: daily screening end-to-end, verification bypass requirements, role/API authorization, full camera workflow, invalid data rules in onboarding (profile behavior alone does not establish onboarding behavior), and full regression. No claim of complete coverage.
+
+Run from project root: python -m pytest tests/ui/test_individual_onboarding_functional_gaps.py -n 0 -v -s --headed --tb=short -rs --tracing=retain-on-failure --html=individual_onboarding_gaps_report.html --self-contained-html
